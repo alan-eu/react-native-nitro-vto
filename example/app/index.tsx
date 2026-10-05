@@ -30,6 +30,9 @@ export default function WebGpuVto() {
   useEffect(() => {
     t0.current = performance.now();
   }, [model]);
+  useEffect(() => {
+    console.log(`[vto-example] ${status}`);
+  }, [status]);
   const since = () => `${Math.round(performance.now() - t0.current)}ms`;
 
   return (

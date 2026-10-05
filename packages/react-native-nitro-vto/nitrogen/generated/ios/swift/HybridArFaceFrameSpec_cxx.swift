@@ -163,6 +163,19 @@ open class HybridArFaceFrameSpec_cxx {
     }
   }
   
+  public final var imageTransform: bridge.std__vector_double_ {
+    @inline(__always)
+    get {
+      return { () -> bridge.std__vector_double_ in
+        var __vector = bridge.create_std__vector_double_(self.__implementation.imageTransform.count)
+        for __item in self.__implementation.imageTransform {
+          __vector.push_back(__item)
+        }
+        return __vector
+      }()
+    }
+  }
+  
   public final var viewMatrix: bridge.std__vector_double_ {
     @inline(__always)
     get {

@@ -15,6 +15,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     userInterfaceStyle: "automatic",
     ios: {
       bundleIdentifier: "eu.alan.vto.demo",
+      appleTeamId: "D8AW7MT9DB",
       supportsTablet: true,
       infoPlist: {
         NSCameraUsageDescription:

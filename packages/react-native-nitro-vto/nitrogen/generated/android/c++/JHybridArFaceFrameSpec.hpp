@@ -56,6 +56,7 @@ namespace margelo::nitro::nitrovto {
     uint64_t getBufferPointer() override;
     double getImageRotation() override;
     bool getImageMirrored() override;
+    std::vector<double> getImageTransform() override;
     std::vector<double> getViewMatrix() override;
     std::vector<double> getProjectionMatrix() override;
     bool getHasFace() override;

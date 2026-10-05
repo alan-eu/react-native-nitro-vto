@@ -35,11 +35,13 @@ export interface ArRendererConfig {
 // full-resolution transmission made the GPU the bottleneck on mid-range phones.
 const RENDER_WIDTH = 720;
 
-// Camera image -> RGB into the background texture, cover-fitted (scale.xy).
-// The raw samples are converted with the buffer's yuvToRgbMatrix (identity
-// when the platform already samples RGB).
+// Camera image -> RGB into the background texture. View UV -> image UV is
+// either the platform's affine map (ARKit's inverse displayTransform: crop,
+// rotation, mirroring) or a centred cover fit (scale.xy) of an image imported
+// upright. The raw samples are converted with the buffer's yuvToRgbMatrix
+// (identity when the platform already samples RGB).
 const BACKGROUND = /* wgsl */ `
-struct P { m0: vec4f, m1: vec4f, m2: vec4f, scale: vec4f };
+struct P { m0: vec4f, m1: vec4f, m2: vec4f, scale: vec4f, abcd: vec4f, t: vec4f };
 @group(0) @binding(0) var tex: texture_external;
 @group(0) @binding(1) var samp: sampler;
 @group(0) @binding(2) var<uniform> p: P;
@@ -48,7 +50,12 @@ struct V { @builtin(position) pos: vec4f, @location(0) uv: vec2f };
   let xy = vec2f(f32((i << 1u) & 2u), f32(i & 2u)) * 2.0 - 1.0;
   var o: V;
   o.pos = vec4f(xy, 0.0, 1.0);
-  o.uv = vec2f(xy.x, -xy.y) * p.scale.xy * 0.5 + 0.5;
+  let view = vec2f(xy.x, -xy.y) * 0.5 + 0.5;
+  if (p.t.z > 0.5) {
+    o.uv = vec2f(p.abcd.x * view.x + p.abcd.z * view.y + p.t.x, p.abcd.y * view.x + p.abcd.w * view.y + p.t.y);
+  } else {
+    o.uv = (view - 0.5) * p.scale.xy + 0.5;
+  }
   return o;
 }
 @fragment fn fs(v: V) -> @location(0) vec4f {
@@ -67,7 +74,15 @@ interface State {
 }
 let S: State | null = null;
 
-const ANDROID_FEATURES = ["rnwebgpu/native-texture", "dawn-multi-planar-formats", "opaque-ycbcr-android-for-external-texture"];
+// Camera-buffer import: Android AHardwareBuffers are opaque YCbCr; iOS
+// CVPixelBuffers are biplanar NV12 IOSurfaces.
+const IMPORT_FEATURES = [
+  "rnwebgpu/native-texture",
+  "dawn-multi-planar-formats",
+  "opaque-ycbcr-android-for-external-texture",
+  "shared-texture-memory-iosurface",
+  "multi-planar-format-extended-usages",
+];
 
 export async function startArRenderer(cfg: ArRendererConfig) {
   installWorkletPolyfills();
@@ -84,8 +99,7 @@ export async function startArRenderer(cfg: ArRendererConfig) {
 
   const adapter = await navigator.gpu.requestAdapter({ powerPreference: "high-performance" });
   if (!adapter) throw new Error("no WebGPU adapter");
-  // Android: camera AHardwareBuffers are opaque YCbCr. iOS needs nothing extra.
-  const features = ANDROID_FEATURES.filter((f) => adapter.features.has(f)) as GPUFeatureName[];
+  const features = IMPORT_FEATURES.filter((f) => adapter.features.has(f)) as GPUFeatureName[];
   const device = await adapter.requestDevice({ requiredFeatures: features });
   const canvasContext = cfg.rnwebgpu.MakeWebGPUCanvasContext(cfg.contextId, cfg.width, cfg.height);
   const format = navigator.gpu.getPreferredCanvasFormat();
@@ -108,8 +122,8 @@ export async function startArRenderer(cfg: ArRendererConfig) {
     primitive: { topology: "triangle-list" },
   });
   const sampler = device.createSampler({ magFilter: "linear", minFilter: "linear" });
-  const uniform = device.createBuffer({ size: 64, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
-  const params = new Float32Array(16);
+  const uniform = device.createBuffer({ size: 96, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+  const params = new Float32Array(24);
 
   const context = makeOffscreenContext(device, W, H, format, () => renderTarget);
   const renderer = new THREE.WebGPURenderer({ antialias: true, canvas: context.canvas, context, device } as never);
@@ -164,14 +178,25 @@ export async function startArRenderer(cfg: ArRendererConfig) {
       let video: NativeVideoFrame | null = null;
       try {
         video = cfg.rnwebgpu.createVideoFrameFromNativeBuffer(f.bufferPointer);
-        const rotation = f.imageRotation;
-        const external = device.importExternalTexture({ source: video, rotation, mirrored: f.imageMirrored } as unknown as GPUExternalTextureDescriptor);
+        const affine = f.imageTransform;
+        const useAffine = affine.length === 6;
+        const rotation = useAffine ? 0 : f.imageRotation;
+        const importMirrored = useAffine ? false : f.imageMirrored;
+        const external = device.importExternalTexture({ source: video, rotation, mirrored: importMirrored } as unknown as GPUExternalTextureDescriptor);
         params.set((external as unknown as { yuvToRgbMatrix?: number[] }).yuvToRgbMatrix ?? IDENTITY_YUV, 0);
-        const sideways = rotation === 90 || rotation === 270;
-        const ia = (sideways ? f.height : f.width) / (sideways ? f.width : f.height);
-        const ca = W / H;
-        params[12] = ca > ia ? 1 : ca / ia;
-        params[13] = ca > ia ? ia / ca : 1;
+        if (useAffine) {
+          params.set(affine.slice(0, 4), 16);
+          params[20] = affine[4]!;
+          params[21] = affine[5]!;
+          params[22] = 1;
+        } else {
+          const sideways = rotation === 90 || rotation === 270;
+          const ia = (sideways ? f.height : f.width) / (sideways ? f.width : f.height);
+          const ca = W / H;
+          params[12] = ca > ia ? 1 : ca / ia;
+          params[13] = ca > ia ? ia / ca : 1;
+          params[22] = 0;
+        }
         device.queue.writeBuffer(uniform, 0, params);
         const bindGroup = device.createBindGroup({
           layout: pipeline.getBindGroupLayout(0),

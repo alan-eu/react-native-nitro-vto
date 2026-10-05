@@ -83,6 +83,10 @@ namespace margelo::nitro::nitrovto {
     inline bool getImageMirrored() noexcept override {
       return _swiftPart.getImageMirrored();
     }
+    inline std::vector<double> getImageTransform() noexcept override {
+      auto __result = _swiftPart.getImageTransform();
+      return __result;
+    }
     inline std::vector<double> getViewMatrix() noexcept override {
       auto __result = _swiftPart.getViewMatrix();
       return __result;

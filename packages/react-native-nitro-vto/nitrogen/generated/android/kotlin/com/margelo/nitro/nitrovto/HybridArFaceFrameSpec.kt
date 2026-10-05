@@ -58,6 +58,10 @@ abstract class HybridArFaceFrameSpec: HybridObject() {
   
   @get:DoNotStrip
   @get:Keep
+  abstract val imageTransform: DoubleArray
+  
+  @get:DoNotStrip
+  @get:Keep
   abstract val viewMatrix: DoubleArray
   
   @get:DoNotStrip

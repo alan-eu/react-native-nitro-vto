@@ -11,6 +11,7 @@ class HybridArFaceFrame(
   private var pointer: Long,
   override val imageRotation: Double,
   override val imageMirrored: Boolean,
+  override val imageTransform: DoubleArray,
   override val viewMatrix: DoubleArray,
   override val projectionMatrix: DoubleArray,
   override val facePose: DoubleArray,

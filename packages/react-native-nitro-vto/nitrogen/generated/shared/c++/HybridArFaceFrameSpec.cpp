@@ -20,6 +20,7 @@ namespace margelo::nitro::nitrovto {
       prototype.registerHybridGetter("bufferPointer", &HybridArFaceFrameSpec::getBufferPointer);
       prototype.registerHybridGetter("imageRotation", &HybridArFaceFrameSpec::getImageRotation);
       prototype.registerHybridGetter("imageMirrored", &HybridArFaceFrameSpec::getImageMirrored);
+      prototype.registerHybridGetter("imageTransform", &HybridArFaceFrameSpec::getImageTransform);
       prototype.registerHybridGetter("viewMatrix", &HybridArFaceFrameSpec::getViewMatrix);
       prototype.registerHybridGetter("projectionMatrix", &HybridArFaceFrameSpec::getProjectionMatrix);
       prototype.registerHybridGetter("hasFace", &HybridArFaceFrameSpec::getHasFace);

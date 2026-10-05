@@ -16,6 +16,7 @@ public protocol HybridArFaceFrameSpec_protocol: HybridObject {
   var bufferPointer: UInt64 { get }
   var imageRotation: Double { get }
   var imageMirrored: Bool { get }
+  var imageTransform: [Double] { get }
   var viewMatrix: [Double] { get }
   var projectionMatrix: [Double] { get }
   var hasFace: Bool { get }

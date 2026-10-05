@@ -41,7 +41,10 @@ model URLs.
 1. [x] Android `arcore` backend + three.js renderer in the package; example app on the spike's stack
        (Expo 58 / RN 0.88 / worklets 0.13 Bundle Mode / react-native-webgpu 0.10). `VtoView` renders on
        the Galaxy A54 (glasses from static.alan.com, textures via `RNWebGPU.createImageBitmap`).
-2. [ ] iOS `arkit` backend (ARKit twin).
+2. [x] iOS `arkit` backend (ARKit twin). iPhone 16e: 60 fps drawn (ARKit's rate) with refractive lenses.
+       ARKit's `420f` (full-range biplanar) buffers aren't importable by Dawn ("Unsupported IOSurface
+       format"), so frames are converted to BGRA with `VTPixelTransferSession` (~2 ms). The background
+       uses ARKit's inverse `displayTransform` (crop / rotation / mirroring), like the Filament path.
 3. [ ] Backend interface + `VtoView` component + automatic selection.
 4. [ ] `web` backend + web renderer.
 5. [ ] `mediapipe` fallback with async model download.

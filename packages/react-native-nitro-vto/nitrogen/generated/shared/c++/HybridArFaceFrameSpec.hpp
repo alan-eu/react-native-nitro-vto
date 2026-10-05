@@ -51,6 +51,7 @@ namespace margelo::nitro::nitrovto {
       virtual uint64_t getBufferPointer() = 0;
       virtual double getImageRotation() = 0;
       virtual bool getImageMirrored() = 0;
+      virtual std::vector<double> getImageTransform() = 0;
       virtual std::vector<double> getViewMatrix() = 0;
       virtual std::vector<double> getProjectionMatrix() = 0;
       virtual bool getHasFace() = 0;

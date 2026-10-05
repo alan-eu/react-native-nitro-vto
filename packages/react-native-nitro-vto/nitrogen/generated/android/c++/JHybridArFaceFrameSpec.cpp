@@ -73,6 +73,16 @@ namespace margelo::nitro::nitrovto {
     auto __result = method(_javaPart);
     return static_cast<bool>(__result);
   }
+  std::vector<double> JHybridArFaceFrameSpec::getImageTransform() {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<jni::JArrayDouble>()>("getImageTransform");
+    auto __result = method(_javaPart);
+    return [&]() {
+      size_t __size = __result->size();
+      std::vector<double> __vector(__size);
+      __result->getRegion(0, __size, __vector.data());
+      return __vector;
+    }();
+  }
   std::vector<double> JHybridArFaceFrameSpec::getViewMatrix() {
     static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<jni::JArrayDouble>()>("getViewMatrix");
     auto __result = method(_javaPart);

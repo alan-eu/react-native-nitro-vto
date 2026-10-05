@@ -159,6 +159,7 @@ class HybridArFaceSession : HybridArFaceSessionSpec() {
           HardwareBufferPointer.acquire(hb),
           sensorRotation.toDouble(),
           true,
+          DoubleArray(0),
           view.map { it.toDouble() }.toDoubleArray(),
           proj.map { it.toDouble() }.toDoubleArray(),
           pose.map { it.toDouble() }.toDoubleArray(),
