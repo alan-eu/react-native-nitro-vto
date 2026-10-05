@@ -12,6 +12,7 @@
 
 #include "HybridNitroVtoViewSpecSwift.hpp"
 #include "HybridArFaceSessionSpecSwift.hpp"
+#include "HybridFaceLandmarkerSpecSwift.hpp"
 
 @interface NitroVtoAutolinking : NSObject
 @end
@@ -33,6 +34,13 @@
     "ArFaceSession",
     []() -> std::shared_ptr<HybridObject> {
       std::shared_ptr<HybridArFaceSessionSpec> hybridObject = NitroVto::NitroVtoAutolinking::createArFaceSession();
+      return hybridObject;
+    }
+  );
+  HybridObjectRegistry::registerHybridObjectConstructor(
+    "FaceLandmarker",
+    []() -> std::shared_ptr<HybridObject> {
+      std::shared_ptr<HybridFaceLandmarkerSpec> hybridObject = NitroVto::NitroVtoAutolinking::createFaceLandmarker();
       return hybridObject;
     }
   );

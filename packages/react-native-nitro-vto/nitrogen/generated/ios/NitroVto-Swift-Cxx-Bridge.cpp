@@ -10,9 +10,11 @@
 // Include C++ implementation defined types
 #include "HybridArFaceFrameSpecSwift.hpp"
 #include "HybridArFaceSessionSpecSwift.hpp"
+#include "HybridFaceLandmarkerSpecSwift.hpp"
 #include "HybridNitroVtoViewSpecSwift.hpp"
 #include "NitroVto-Swift-Cxx-Umbrella.hpp"
 #include <NitroModules/NitroDefines.hpp>
+#include <VisionCamera/VisionCamera-Swift-Cxx-Bridge.hpp>
 
 namespace margelo::nitro::nitrovto::bridge::swift {
 
@@ -48,12 +50,46 @@ namespace margelo::nitro::nitrovto::bridge::swift {
     return swiftPart.toUnsafe();
   }
   
-  // pragma MARK: std::function<void(const std::string& /* modelUrl */)>
+  // pragma MARK: std::function<void(const std::string& /* result */)>
   Func_void_std__string create_Func_void_std__string(void* NON_NULL swiftClosureWrapper) noexcept {
     auto swiftClosure = NitroVto::Func_void_std__string::fromUnsafe(swiftClosureWrapper);
-    return [swiftClosure = std::move(swiftClosure)](const std::string& modelUrl) mutable -> void {
-      swiftClosure.call(modelUrl);
+    return [swiftClosure = std::move(swiftClosure)](const std::string& result) mutable -> void {
+      swiftClosure.call(result);
     };
+  }
+  
+  // pragma MARK: std::function<void(const std::exception_ptr& /* error */)>
+  Func_void_std__exception_ptr create_Func_void_std__exception_ptr(void* NON_NULL swiftClosureWrapper) noexcept {
+    auto swiftClosure = NitroVto::Func_void_std__exception_ptr::fromUnsafe(swiftClosureWrapper);
+    return [swiftClosure = std::move(swiftClosure)](const std::exception_ptr& error) mutable -> void {
+      swiftClosure.call(error);
+    };
+  }
+  
+  // pragma MARK: std::shared_ptr<margelo::nitro::camera::HybridFrameSpec>
+  std::shared_ptr<margelo::nitro::camera::HybridFrameSpec> create_std__shared_ptr_margelo__nitro__camera__HybridFrameSpec_(void* NON_NULL swiftUnsafePointer) noexcept {
+    // Implemented in VisionCamera
+    return margelo::nitro::camera::bridge::swift::create_std__shared_ptr_HybridFrameSpec_(swiftUnsafePointer);
+  }
+  void* NON_NULL get_std__shared_ptr_margelo__nitro__camera__HybridFrameSpec_(std__shared_ptr_margelo__nitro__camera__HybridFrameSpec_ cppType) {
+    // Implemented in VisionCamera
+    return margelo::nitro::camera::bridge::swift::get_std__shared_ptr_HybridFrameSpec_(cppType);
+  }
+  
+  // pragma MARK: std::shared_ptr<HybridFaceLandmarkerSpec>
+  std::shared_ptr<HybridFaceLandmarkerSpec> create_std__shared_ptr_HybridFaceLandmarkerSpec_(void* NON_NULL swiftUnsafePointer) noexcept {
+    NitroVto::HybridFaceLandmarkerSpec_cxx swiftPart = NitroVto::HybridFaceLandmarkerSpec_cxx::fromUnsafe(swiftUnsafePointer);
+    return std::make_shared<margelo::nitro::nitrovto::HybridFaceLandmarkerSpecSwift>(swiftPart);
+  }
+  void* NON_NULL get_std__shared_ptr_HybridFaceLandmarkerSpec_(std__shared_ptr_HybridFaceLandmarkerSpec_ cppType) {
+    std::shared_ptr<margelo::nitro::nitrovto::HybridFaceLandmarkerSpecSwift> swiftWrapper = std::dynamic_pointer_cast<margelo::nitro::nitrovto::HybridFaceLandmarkerSpecSwift>(cppType);
+    #ifdef NITRO_DEBUG
+    if (swiftWrapper == nullptr) [[unlikely]] {
+      throw std::runtime_error("Class \"HybridFaceLandmarkerSpec\" is not implemented in Swift!");
+    }
+    #endif
+    NitroVto::HybridFaceLandmarkerSpec_cxx& swiftPart = swiftWrapper->getSwiftPart();
+    return swiftPart.toUnsafe();
   }
   
   // pragma MARK: std::function<void()>

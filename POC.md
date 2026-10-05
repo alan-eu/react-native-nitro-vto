@@ -56,7 +56,13 @@ model URLs.
        models: `webModelBaseUrl` (example serves them from `public/models`, to be hosted). static.alan.com
        sends no CORS headers, so browsers can't fetch its GLBs (the example serves `misc/models` locally).
        Test source: `?video=<image|video url>` (images get synthetic motion; hidden tabs don't play video).
-5. [ ] `mediapipe` fallback with async model download.
+5. [x] `mediapipe` fallback with async model download. `FaceLandmarker` Nitro object (MediaPipe Tasks
+       Vision 1.0.0, GPU delegate, VIDEO mode) on VisionCamera frames; `ensureModel(url, sha256)`
+       downloads `face_landmarker.task` once into the app cache and verifies it. Pose = MediaPipe's
+       facial transformation matrix (cm → m) with a 63° projection; occluder = canonical face.
+       `backend="auto"` falls back to it when ARKit / ARCore is unavailable (`backend="mediapipe"` forces
+       it). Galaxy A54: ~10 fps drawn (detection on the camera thread + CPU frame upload). iOS: builds,
+       on-device check pending.
 6. [ ] Remove Filament code from the branch; ADR for the new architecture.
 
 PoC shortcut: `noUncheckedIndexedAccess` is off in the package tsconfig (the ported numerical code

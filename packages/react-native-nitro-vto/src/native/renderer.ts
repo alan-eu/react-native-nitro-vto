@@ -24,8 +24,10 @@ export interface RendererConfig {
 
 // One camera frame for the renderer.
 export interface FrameInput {
-  // Camera image: a native buffer imported as an external texture.
-  video: NativeVideoFrame;
+  // Camera image: a native buffer imported as an external texture, or a 2D
+  // texture on the renderer's device (CPU-uploaded frames).
+  video?: NativeVideoFrame;
+  texture?: GPUTextureView;
   width: number; // buffer size
   height: number;
   // View UV -> image UV: either an affine map (a, b, c, d, tx, ty; crop +
@@ -49,9 +51,9 @@ const RENDER_WIDTH = 720;
 // rotation, mirroring) or a centred cover fit (scale.xy) of an image imported
 // upright. The raw samples are converted with the buffer's yuvToRgbMatrix
 // (identity when the platform already samples RGB).
-const BACKGROUND = /* wgsl */ `
+const background = (external: boolean) => /* wgsl */ `
 struct P { m0: vec4f, m1: vec4f, m2: vec4f, scale: vec4f, abcd: vec4f, t: vec4f };
-@group(0) @binding(0) var tex: texture_external;
+@group(0) @binding(0) var tex: ${external ? "texture_external" : "texture_2d<f32>"};
 @group(0) @binding(1) var samp: sampler;
 @group(0) @binding(2) var<uniform> p: P;
 struct V { @builtin(position) pos: vec4f, @location(0) uv: vec2f };
@@ -68,7 +70,7 @@ struct V { @builtin(position) pos: vec4f, @location(0) uv: vec2f };
   return o;
 }
 @fragment fn fs(v: V) -> @location(0) vec4f {
-  let c = vec4f(textureSampleBaseClampToEdge(tex, samp, v.uv).rgb, 1.0);
+  let c = vec4f(${external ? "textureSampleBaseClampToEdge(tex, samp, v.uv)" : "textureSampleLevel(tex, samp, clamp(v.uv, vec2f(0.0), vec2f(1.0)), 0.0)"}.rgb, 1.0);
   return vec4f(clamp(vec3f(dot(p.m0, c), dot(p.m1, c), dot(p.m2, c)), vec3f(0.0), vec3f(1.0)), 1.0);
 }`;
 const IDENTITY_YUV = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0];
@@ -84,6 +86,7 @@ const IMPORT_FEATURES = [
 ];
 
 interface Renderer {
+  device: GPUDevice;
   scene: VtoScene;
   drawFrame(input: FrameInput): void;
   createImageBitmap: RNWebGPUApi["createImageBitmap"];
@@ -121,13 +124,17 @@ export async function startRenderer(cfg: RendererConfig) {
   const renderView = renderTarget.createView();
   const blitter = new Blitter(device, format);
 
-  const module = device.createShaderModule({ code: BACKGROUND, label: "vto-camera" });
-  const pipeline = device.createRenderPipeline({
-    layout: "auto",
-    vertex: { module, entryPoint: "vs" },
-    fragment: { module, entryPoint: "fs", targets: [{ format }] },
-    primitive: { topology: "triangle-list" },
-  });
+  const makePipeline = (external: boolean) => {
+    const module = device.createShaderModule({ code: background(external), label: "vto-camera" });
+    return device.createRenderPipeline({
+      layout: "auto",
+      vertex: { module, entryPoint: "vs" },
+      fragment: { module, entryPoint: "fs", targets: [{ format }] },
+      primitive: { topology: "triangle-list" },
+    });
+  };
+  const externalPipeline = makePipeline(true);
+  let texturePipeline: GPURenderPipeline | null = null;
   const sampler = device.createSampler({ magFilter: "linear", minFilter: "linear" });
   const uniform = device.createBuffer({ size: 96, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
   const params = new Float32Array(24);
@@ -154,8 +161,18 @@ export async function startRenderer(cfg: RendererConfig) {
     const useAffine = !!affine && affine.length === 6;
     const rotation = useAffine ? 0 : input.rotation;
     const mirrored = useAffine ? false : input.mirrored;
-    const external = device.importExternalTexture({ source: input.video, rotation, mirrored } as unknown as GPUExternalTextureDescriptor);
-    params.set((external as unknown as { yuvToRgbMatrix?: number[] }).yuvToRgbMatrix ?? IDENTITY_YUV, 0);
+    let external: GPUExternalTexture | null = null;
+    let pipeline = externalPipeline;
+    if (input.video) {
+      external = device.importExternalTexture({ source: input.video, rotation, mirrored } as unknown as GPUExternalTextureDescriptor);
+      params.set((external as unknown as { yuvToRgbMatrix?: number[] }).yuvToRgbMatrix ?? IDENTITY_YUV, 0);
+    } else if (input.texture) {
+      // Uploaded frames are upright RGB; mirroring goes through the UV map.
+      pipeline = texturePipeline ??= makePipeline(false);
+      params.set(IDENTITY_YUV, 0);
+    } else {
+      throw new Error("FrameInput needs a video or a texture");
+    }
     if (useAffine) {
       for (let i = 0; i < 4; i++) params[16 + i] = affine[i]!;
       params[20] = affine[4]!;
@@ -167,13 +184,15 @@ export async function startRenderer(cfg: RendererConfig) {
       const ca = W / H;
       params[12] = ca > ia ? 1 : ca / ia;
       params[13] = ca > ia ? ia / ca : 1;
+      // 2D textures can't be mirrored at import: flip U instead.
+      if (!external && mirrored) params[12] = -params[12];
       params[22] = 0;
     }
     device.queue.writeBuffer(uniform, 0, params);
     const bindGroup = device.createBindGroup({
       layout: pipeline.getBindGroupLayout(0),
       entries: [
-        { binding: 0, resource: external },
+        { binding: 0, resource: external ?? input.texture! },
         { binding: 1, resource: sampler },
         { binding: 2, resource: { buffer: uniform } },
       ],
@@ -187,7 +206,7 @@ export async function startRenderer(cfg: RendererConfig) {
     pass.draw(3);
     pass.end();
     device.queue.submit([encoder.finish()]);
-    (external as GPUExternalTexture & { destroy?: () => void }).destroy?.();
+    (external as (GPUExternalTexture & { destroy?: () => void }) | null)?.destroy?.();
   };
 
   const drawFrame = (input: FrameInput) => {
@@ -217,6 +236,7 @@ export async function startRenderer(cfg: RendererConfig) {
   // A method of the RNWebGPU host object: call it on that object.
   const rnwebgpu = cfg.rnwebgpu;
   R = {
+    device,
     scene,
     drawFrame,
     createImageBitmap: (data, options) => rnwebgpu.createImageBitmap(data, options),

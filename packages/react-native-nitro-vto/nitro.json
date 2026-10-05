@@ -20,6 +20,10 @@
     "ArFaceSession": {
       "kotlin": "HybridArFaceSession",
       "swift": "HybridArFaceSession"
+    },
+    "FaceLandmarker": {
+      "kotlin": "HybridFaceLandmarker",
+      "swift": "HybridFaceLandmarker"
     }
   },
   "ignorePaths": [

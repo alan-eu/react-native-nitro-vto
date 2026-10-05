@@ -10,10 +10,18 @@
 // Forward declarations of C++ defined types
 // Forward declaration of `ArUnavailableReason` to properly resolve imports.
 namespace margelo::nitro::nitrovto { enum class ArUnavailableReason; }
+// Forward declaration of `ArrayBufferHolder` to properly resolve imports.
+namespace NitroModules { class ArrayBufferHolder; }
+// Forward declaration of `FaceLandmarks` to properly resolve imports.
+namespace margelo::nitro::nitrovto { struct FaceLandmarks; }
 // Forward declaration of `HybridArFaceFrameSpec` to properly resolve imports.
 namespace margelo::nitro::nitrovto { class HybridArFaceFrameSpec; }
 // Forward declaration of `HybridArFaceSessionSpec` to properly resolve imports.
 namespace margelo::nitro::nitrovto { class HybridArFaceSessionSpec; }
+// Forward declaration of `HybridFaceLandmarkerSpec` to properly resolve imports.
+namespace margelo::nitro::nitrovto { class HybridFaceLandmarkerSpec; }
+// Forward declaration of `HybridFrameSpec` to properly resolve imports.
+namespace margelo::nitro::camera { class HybridFrameSpec; }
 // Forward declaration of `HybridNitroVtoViewSpec` to properly resolve imports.
 namespace margelo::nitro::nitrovto { class HybridNitroVtoViewSpec; }
 
@@ -22,16 +30,26 @@ namespace margelo::nitro::nitrovto { class HybridNitroVtoViewSpec; }
 namespace NitroVto { class HybridArFaceFrameSpec_cxx; }
 // Forward declaration of `HybridArFaceSessionSpec_cxx` to properly resolve imports.
 namespace NitroVto { class HybridArFaceSessionSpec_cxx; }
+// Forward declaration of `HybridFaceLandmarkerSpec_cxx` to properly resolve imports.
+namespace NitroVto { class HybridFaceLandmarkerSpec_cxx; }
+// Forward declaration of `HybridFrameSpec_cxx` to properly resolve imports.
+namespace VisionCamera { class HybridFrameSpec_cxx; }
 // Forward declaration of `HybridNitroVtoViewSpec_cxx` to properly resolve imports.
 namespace NitroVto { class HybridNitroVtoViewSpec_cxx; }
 
 // Include C++ defined types
 #include "ArUnavailableReason.hpp"
+#include "FaceLandmarks.hpp"
 #include "HybridArFaceFrameSpec.hpp"
 #include "HybridArFaceSessionSpec.hpp"
+#include "HybridFaceLandmarkerSpec.hpp"
 #include "HybridNitroVtoViewSpec.hpp"
 #include <NitroModules/ArrayBuffer.hpp>
+#include <NitroModules/ArrayBufferHolder.hpp>
+#include <NitroModules/Promise.hpp>
+#include <NitroModules/PromiseHolder.hpp>
 #include <NitroModules/Result.hpp>
+#include <VisionCamera/HybridFrameSpec.hpp>
 #include <exception>
 #include <functional>
 #include <memory>
@@ -131,26 +149,117 @@ namespace margelo::nitro::nitrovto::bridge::swift {
     return Result<std::optional<std::shared_ptr<HybridArFaceFrameSpec>>>::withError(error);
   }
   
-  // pragma MARK: std::function<void(const std::string& /* modelUrl */)>
+  // pragma MARK: std::shared_ptr<Promise<std::string>>
+  /**
+   * Specialized version of `std::shared_ptr<Promise<std::string>>`.
+   */
+  using std__shared_ptr_Promise_std__string__ = std::shared_ptr<Promise<std::string>>;
+  inline std::shared_ptr<Promise<std::string>> create_std__shared_ptr_Promise_std__string__() noexcept {
+    return Promise<std::string>::create();
+  }
+  inline PromiseHolder<std::string> wrap_std__shared_ptr_Promise_std__string__(std::shared_ptr<Promise<std::string>> promise) noexcept {
+    return PromiseHolder<std::string>(std::move(promise));
+  }
+  
+  // pragma MARK: std::function<void(const std::string& /* result */)>
   /**
    * Specialized version of `std::function<void(const std::string&)>`.
    */
-  using Func_void_std__string = std::function<void(const std::string& /* modelUrl */)>;
+  using Func_void_std__string = std::function<void(const std::string& /* result */)>;
   /**
-   * Wrapper class for a `std::function<void(const std::string& / * modelUrl * /)>`, this can be used from Swift.
+   * Wrapper class for a `std::function<void(const std::string& / * result * /)>`, this can be used from Swift.
    */
   class Func_void_std__string_Wrapper final {
   public:
-    explicit Func_void_std__string_Wrapper(std::function<void(const std::string& /* modelUrl */)>&& func): _function(std::make_unique<std::function<void(const std::string& /* modelUrl */)>>(std::move(func))) {}
-    inline void call(std::string modelUrl) const noexcept {
-      _function->operator()(modelUrl);
+    explicit Func_void_std__string_Wrapper(std::function<void(const std::string& /* result */)>&& func): _function(std::make_unique<std::function<void(const std::string& /* result */)>>(std::move(func))) {}
+    inline void call(std::string result) const noexcept {
+      _function->operator()(result);
     }
   private:
-    std::unique_ptr<std::function<void(const std::string& /* modelUrl */)>> _function;
+    std::unique_ptr<std::function<void(const std::string& /* result */)>> _function;
   } SWIFT_NONCOPYABLE;
   Func_void_std__string create_Func_void_std__string(void* NON_NULL swiftClosureWrapper) noexcept;
   inline Func_void_std__string_Wrapper wrap_Func_void_std__string(Func_void_std__string value) noexcept {
     return Func_void_std__string_Wrapper(std::move(value));
+  }
+  
+  // pragma MARK: std::function<void(const std::exception_ptr& /* error */)>
+  /**
+   * Specialized version of `std::function<void(const std::exception_ptr&)>`.
+   */
+  using Func_void_std__exception_ptr = std::function<void(const std::exception_ptr& /* error */)>;
+  /**
+   * Wrapper class for a `std::function<void(const std::exception_ptr& / * error * /)>`, this can be used from Swift.
+   */
+  class Func_void_std__exception_ptr_Wrapper final {
+  public:
+    explicit Func_void_std__exception_ptr_Wrapper(std::function<void(const std::exception_ptr& /* error */)>&& func): _function(std::make_unique<std::function<void(const std::exception_ptr& /* error */)>>(std::move(func))) {}
+    inline void call(std::exception_ptr error) const noexcept {
+      _function->operator()(error);
+    }
+  private:
+    std::unique_ptr<std::function<void(const std::exception_ptr& /* error */)>> _function;
+  } SWIFT_NONCOPYABLE;
+  Func_void_std__exception_ptr create_Func_void_std__exception_ptr(void* NON_NULL swiftClosureWrapper) noexcept;
+  inline Func_void_std__exception_ptr_Wrapper wrap_Func_void_std__exception_ptr(Func_void_std__exception_ptr value) noexcept {
+    return Func_void_std__exception_ptr_Wrapper(std::move(value));
+  }
+  
+  // pragma MARK: std::optional<FaceLandmarks>
+  /**
+   * Specialized version of `std::optional<FaceLandmarks>`.
+   */
+  using std__optional_FaceLandmarks_ = std::optional<FaceLandmarks>;
+  inline std::optional<FaceLandmarks> create_std__optional_FaceLandmarks_(const FaceLandmarks& value) noexcept {
+    return std::optional<FaceLandmarks>(value);
+  }
+  inline bool has_value_std__optional_FaceLandmarks_(const std::optional<FaceLandmarks>& optional) noexcept {
+    return optional.has_value();
+  }
+  inline FaceLandmarks get_std__optional_FaceLandmarks_(const std::optional<FaceLandmarks>& optional) noexcept {
+    return optional.value();
+  }
+  
+  // pragma MARK: std::shared_ptr<margelo::nitro::camera::HybridFrameSpec>
+  /**
+   * Specialized version of `std::shared_ptr<margelo::nitro::camera::HybridFrameSpec>`.
+   */
+  using std__shared_ptr_margelo__nitro__camera__HybridFrameSpec_ = std::shared_ptr<margelo::nitro::camera::HybridFrameSpec>;
+  std::shared_ptr<margelo::nitro::camera::HybridFrameSpec> create_std__shared_ptr_margelo__nitro__camera__HybridFrameSpec_(void* NON_NULL swiftUnsafePointer) noexcept;
+  void* NON_NULL get_std__shared_ptr_margelo__nitro__camera__HybridFrameSpec_(std__shared_ptr_margelo__nitro__camera__HybridFrameSpec_ cppType);
+  
+  // pragma MARK: std::weak_ptr<margelo::nitro::camera::HybridFrameSpec>
+  using std__weak_ptr_margelo__nitro__camera__HybridFrameSpec_ = std::weak_ptr<margelo::nitro::camera::HybridFrameSpec>;
+  inline std__weak_ptr_margelo__nitro__camera__HybridFrameSpec_ weakify_std__shared_ptr_margelo__nitro__camera__HybridFrameSpec_(const std::shared_ptr<margelo::nitro::camera::HybridFrameSpec>& strong) noexcept { return strong; }
+  
+  // pragma MARK: std::shared_ptr<HybridFaceLandmarkerSpec>
+  /**
+   * Specialized version of `std::shared_ptr<HybridFaceLandmarkerSpec>`.
+   */
+  using std__shared_ptr_HybridFaceLandmarkerSpec_ = std::shared_ptr<HybridFaceLandmarkerSpec>;
+  std::shared_ptr<HybridFaceLandmarkerSpec> create_std__shared_ptr_HybridFaceLandmarkerSpec_(void* NON_NULL swiftUnsafePointer) noexcept;
+  void* NON_NULL get_std__shared_ptr_HybridFaceLandmarkerSpec_(std__shared_ptr_HybridFaceLandmarkerSpec_ cppType);
+  
+  // pragma MARK: std::weak_ptr<HybridFaceLandmarkerSpec>
+  using std__weak_ptr_HybridFaceLandmarkerSpec_ = std::weak_ptr<HybridFaceLandmarkerSpec>;
+  inline std__weak_ptr_HybridFaceLandmarkerSpec_ weakify_std__shared_ptr_HybridFaceLandmarkerSpec_(const std::shared_ptr<HybridFaceLandmarkerSpec>& strong) noexcept { return strong; }
+  
+  // pragma MARK: Result<std::shared_ptr<Promise<std::string>>>
+  using Result_std__shared_ptr_Promise_std__string___ = Result<std::shared_ptr<Promise<std::string>>>;
+  inline Result_std__shared_ptr_Promise_std__string___ create_Result_std__shared_ptr_Promise_std__string___(const std::shared_ptr<Promise<std::string>>& value) noexcept {
+    return Result<std::shared_ptr<Promise<std::string>>>::withValue(value);
+  }
+  inline Result_std__shared_ptr_Promise_std__string___ create_Result_std__shared_ptr_Promise_std__string___(const std::exception_ptr& error) noexcept {
+    return Result<std::shared_ptr<Promise<std::string>>>::withError(error);
+  }
+  
+  // pragma MARK: Result<std::optional<FaceLandmarks>>
+  using Result_std__optional_FaceLandmarks__ = Result<std::optional<FaceLandmarks>>;
+  inline Result_std__optional_FaceLandmarks__ create_Result_std__optional_FaceLandmarks__(const std::optional<FaceLandmarks>& value) noexcept {
+    return Result<std::optional<FaceLandmarks>>::withValue(value);
+  }
+  inline Result_std__optional_FaceLandmarks__ create_Result_std__optional_FaceLandmarks__(const std::exception_ptr& error) noexcept {
+    return Result<std::optional<FaceLandmarks>>::withError(error);
   }
   
   // pragma MARK: std::optional<std::function<void(const std::string& /* modelUrl */)>>

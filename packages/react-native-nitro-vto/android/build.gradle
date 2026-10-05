@@ -148,6 +148,11 @@ dependencies {
   // ARCore
   implementation("com.google.ar:core:1.51.0")
 
+  // PoC fallback tracking (FaceLandmarker) on VisionCamera frames.
+  implementation("com.google.mediapipe:tasks-vision:1.0.0")
+  implementation project(":react-native-vision-camera")
+  compileOnly("androidx.camera:camera-core:1.7.0-alpha03")
+
   // Filament
   implementation("com.google.android.filament:filament-android:1.71.4")
   implementation("com.google.android.filament:filament-utils-android:1.71.4")

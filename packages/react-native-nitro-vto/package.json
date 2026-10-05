@@ -83,7 +83,8 @@
     "three": "0.186.1",
     "@types/three": "^0.186.0",
     "@webgpu/types": "^0.1.74",
-    "@huggingface/transformers": "4.3.0"
+    "@huggingface/transformers": "4.3.0",
+    "react-native-vision-camera": "5.2.3"
   },
   "peerDependencies": {
     "react": ">=18.0.0",
@@ -92,7 +93,8 @@
     "react-native-webgpu": ">=0.10.4",
     "react-native-worklets": ">=0.13.0",
     "three": ">=0.186.0",
-    "@huggingface/transformers": ">=4.3.0"
+    "@huggingface/transformers": ">=4.3.0",
+    "react-native-vision-camera": ">=5.2.3"
   },
   "react-native-builder-bob": {
     "source": "src",

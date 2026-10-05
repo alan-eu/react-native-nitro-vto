@@ -1,4 +1,4 @@
-import { VtoView, type VtoViewMethods } from "@alaneu/react-native-nitro-vto";
+import { VtoView, type VtoBackend, type VtoViewMethods } from "@alaneu/react-native-nitro-vto";
 import { useEffect, useRef, useState } from "react";
 import { PermissionsAndroid, Platform, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
@@ -22,6 +22,8 @@ export default function WebGpuVto() {
   const [glassesShown, setGlassesShown] = useState(true);
   const [status, setStatus] = useState("starting…");
   const [stats, setStats] = useState("");
+  // "mediapipe" forces the fallback, to test it on AR-capable phones.
+  const [backend, setBackend] = useState<VtoBackend>("auto");
   const vto = useRef<VtoViewMethods>(null);
   const t0 = useRef(performance.now());
 
@@ -44,7 +46,9 @@ export default function WebGpuVto() {
     <View style={styles.root}>
       {hasPermission ? (
         <VtoView
+          key={backend}
           ref={vto}
+          backend={backend}
           style={StyleSheet.absoluteFill}
           modelUrl={webUrl(MODELS[model].url)}
           // Web test runs: ?video=<url> plays a file instead of the webcam.
@@ -69,6 +73,15 @@ export default function WebGpuVto() {
         <View style={styles.row}>
           <Button label={MODELS[model].name} onPress={() => setModel((m) => (m + 1) % MODELS.length)} />
           <Button label={debug ? "Occluder: on" : "Occluder: off"} onPress={() => setDebug((d) => !d)} />
+          {Platform.OS === "web" ? null : (
+            <Button
+              label={`Backend: ${backend}`}
+              onPress={() => {
+                setStatus("starting…");
+                setBackend((b) => (b === "auto" ? "mediapipe" : "auto"));
+              }}
+            />
+          )}
           <Button
             label={glassesShown ? "Hide glasses" : "Show glasses"}
             onPress={() => {

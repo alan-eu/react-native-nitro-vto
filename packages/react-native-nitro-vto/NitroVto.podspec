@@ -52,5 +52,8 @@ Pod::Spec.new do |s|
   s.dependency 'React-jsi'
   s.dependency 'React-callinvoker'
   s.dependency 'Filament', '1.71.4'
+  # PoC fallback tracking (FaceLandmarker) on VisionCamera frames.
+  s.dependency 'MediaPipeTasksVision', '1.0.0'
+  s.dependency 'VisionCamera'
   install_modules_dependencies(s)
 end

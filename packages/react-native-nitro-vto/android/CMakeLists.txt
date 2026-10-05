@@ -25,8 +25,12 @@ include_directories(
 find_library(LOG_LIB log)
 
 # Link all libraries together
+# FaceLandmarker takes VisionCamera frames (Nitro cross-module types).
+find_package(react-native-vision-camera REQUIRED)
+
 target_link_libraries(
         ${PACKAGE_NAME}
+        react-native-vision-camera::VisionCamera
         ${LOG_LIB}
         android                                   # <-- Android core
 )
