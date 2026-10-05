@@ -13,9 +13,9 @@
   "devDependencies": {
     "@release-it/bumper": "^7.0.5",
     "@release-it/conventional-changelog": "^10.0.4",
-    "@types/react": "~19.2.18",
-    "react": "19.2.3",
-    "react-native": "0.86.3",
+    "@types/react": "~19.3.0",
+    "react": "19.3.0",
+    "react-native": "0.88.0-rc.3",
     "react-native-builder-bob": "0.40.17",
     "release-it": "^19.1.0",
     "typescript": "5.9.3"
@@ -55,23 +55,23 @@
           "types": [
             {
               "type": "feat",
-              "section": "✨ Features"
+              "section": "\u2728 Features"
             },
             {
               "type": "perf",
-              "section": "💨 Performance Improvements"
+              "section": "\ud83d\udca8 Performance Improvements"
             },
             {
               "type": "fix",
-              "section": "🐛 Bug Fixes"
+              "section": "\ud83d\udc1b Bug Fixes"
             },
             {
               "type": "chore(deps)",
-              "section": "🛠️ Dependency Upgrades"
+              "section": "\ud83d\udee0\ufe0f Dependency Upgrades"
             },
             {
               "type": "docs",
-              "section": "📚 Documentation"
+              "section": "\ud83d\udcda Documentation"
             }
           ]
         }

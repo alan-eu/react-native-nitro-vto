@@ -10,18 +10,26 @@
 // Forward declarations of C++ defined types
 // Forward declaration of `ArUnavailableReason` to properly resolve imports.
 namespace margelo::nitro::nitrovto { enum class ArUnavailableReason; }
+// Forward declaration of `HybridArFaceFrameSpec` to properly resolve imports.
+namespace margelo::nitro::nitrovto { class HybridArFaceFrameSpec; }
+// Forward declaration of `HybridArFaceSessionSpec` to properly resolve imports.
+namespace margelo::nitro::nitrovto { class HybridArFaceSessionSpec; }
 // Forward declaration of `HybridNitroVtoViewSpec` to properly resolve imports.
 namespace margelo::nitro::nitrovto { class HybridNitroVtoViewSpec; }
 
 // Include C++ defined types
 #include "ArUnavailableReason.hpp"
+#include "HybridArFaceFrameSpec.hpp"
+#include "HybridArFaceSessionSpec.hpp"
 #include "HybridNitroVtoViewSpec.hpp"
+#include <NitroModules/ArrayBuffer.hpp>
 #include <NitroModules/Result.hpp>
 #include <exception>
 #include <functional>
 #include <memory>
 #include <optional>
 #include <string>
+#include <vector>
 
 // C++ helpers for Swift
 #include "NitroVto-Swift-Cxx-Bridge.hpp"
@@ -33,6 +41,10 @@ namespace margelo::nitro::nitrovto { class HybridNitroVtoViewSpec; }
 #include <NitroModules/DateToChronoDate.hpp>
 
 // Forward declarations of Swift defined types
+// Forward declaration of `HybridArFaceFrameSpec_cxx` to properly resolve imports.
+namespace NitroVto { class HybridArFaceFrameSpec_cxx; }
+// Forward declaration of `HybridArFaceSessionSpec_cxx` to properly resolve imports.
+namespace NitroVto { class HybridArFaceSessionSpec_cxx; }
 // Forward declaration of `HybridNitroVtoViewSpec_cxx` to properly resolve imports.
 namespace NitroVto { class HybridNitroVtoViewSpec_cxx; }
 

@@ -2,16 +2,21 @@
   "compilerOptions": {
     "rootDir": ".",
     "paths": {
-      "@alaneu/react-native-nitro-vto": ["./src/index"]
+      "@alaneu/react-native-nitro-vto": [
+        "./src/index"
+      ]
     },
     "allowUnreachableCode": false,
     "allowUnusedLabels": false,
     "esModuleInterop": true,
     "forceConsistentCasingInFileNames": true,
-    "jsx": "react",
-    "lib": ["ESNext"],
+    "jsx": "react-jsx",
+    "lib": [
+      "ESNext",
+      "DOM"
+    ],
     "module": "ESNext",
-    "moduleResolution": "node",
+    "moduleResolution": "bundler",
     "noFallthroughCasesInSwitch": true,
     "noImplicitReturns": true,
     "noImplicitUseStrict": false,
@@ -23,7 +28,14 @@
     "skipLibCheck": true,
     "strict": true,
     "target": "ESNext",
-    "verbatimModuleSyntax": true
+    "verbatimModuleSyntax": true,
+    "types": [
+      "@webgpu/types"
+    ]
   },
-  "exclude": ["lib", "node_modules", "scripts"]
+  "exclude": [
+    "lib",
+    "node_modules",
+    "scripts"
+  ]
 }

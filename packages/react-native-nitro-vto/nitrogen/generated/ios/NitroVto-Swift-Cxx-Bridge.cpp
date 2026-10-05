@@ -8,12 +8,46 @@
 #include "NitroVto-Swift-Cxx-Bridge.hpp"
 
 // Include C++ implementation defined types
+#include "HybridArFaceFrameSpecSwift.hpp"
+#include "HybridArFaceSessionSpecSwift.hpp"
 #include "HybridNitroVtoViewSpecSwift.hpp"
 #include "NitroVto-Swift-Cxx-Umbrella.hpp"
 #include <NitroModules/NitroDefines.hpp>
 
 namespace margelo::nitro::nitrovto::bridge::swift {
 
+  // pragma MARK: std::shared_ptr<HybridArFaceFrameSpec>
+  std::shared_ptr<HybridArFaceFrameSpec> create_std__shared_ptr_HybridArFaceFrameSpec_(void* NON_NULL swiftUnsafePointer) noexcept {
+    NitroVto::HybridArFaceFrameSpec_cxx swiftPart = NitroVto::HybridArFaceFrameSpec_cxx::fromUnsafe(swiftUnsafePointer);
+    return std::make_shared<margelo::nitro::nitrovto::HybridArFaceFrameSpecSwift>(swiftPart);
+  }
+  void* NON_NULL get_std__shared_ptr_HybridArFaceFrameSpec_(std__shared_ptr_HybridArFaceFrameSpec_ cppType) {
+    std::shared_ptr<margelo::nitro::nitrovto::HybridArFaceFrameSpecSwift> swiftWrapper = std::dynamic_pointer_cast<margelo::nitro::nitrovto::HybridArFaceFrameSpecSwift>(cppType);
+    #ifdef NITRO_DEBUG
+    if (swiftWrapper == nullptr) [[unlikely]] {
+      throw std::runtime_error("Class \"HybridArFaceFrameSpec\" is not implemented in Swift!");
+    }
+    #endif
+    NitroVto::HybridArFaceFrameSpec_cxx& swiftPart = swiftWrapper->getSwiftPart();
+    return swiftPart.toUnsafe();
+  }
+  
+  // pragma MARK: std::shared_ptr<HybridArFaceSessionSpec>
+  std::shared_ptr<HybridArFaceSessionSpec> create_std__shared_ptr_HybridArFaceSessionSpec_(void* NON_NULL swiftUnsafePointer) noexcept {
+    NitroVto::HybridArFaceSessionSpec_cxx swiftPart = NitroVto::HybridArFaceSessionSpec_cxx::fromUnsafe(swiftUnsafePointer);
+    return std::make_shared<margelo::nitro::nitrovto::HybridArFaceSessionSpecSwift>(swiftPart);
+  }
+  void* NON_NULL get_std__shared_ptr_HybridArFaceSessionSpec_(std__shared_ptr_HybridArFaceSessionSpec_ cppType) {
+    std::shared_ptr<margelo::nitro::nitrovto::HybridArFaceSessionSpecSwift> swiftWrapper = std::dynamic_pointer_cast<margelo::nitro::nitrovto::HybridArFaceSessionSpecSwift>(cppType);
+    #ifdef NITRO_DEBUG
+    if (swiftWrapper == nullptr) [[unlikely]] {
+      throw std::runtime_error("Class \"HybridArFaceSessionSpec\" is not implemented in Swift!");
+    }
+    #endif
+    NitroVto::HybridArFaceSessionSpec_cxx& swiftPart = swiftWrapper->getSwiftPart();
+    return swiftPart.toUnsafe();
+  }
+  
   // pragma MARK: std::function<void(const std::string& /* modelUrl */)>
   Func_void_std__string create_Func_void_std__string(void* NON_NULL swiftClosureWrapper) noexcept {
     auto swiftClosure = NitroVto::Func_void_std__string::fromUnsafe(swiftClosureWrapper);

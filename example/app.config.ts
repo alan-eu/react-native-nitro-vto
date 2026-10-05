@@ -48,6 +48,14 @@ export default ({ config }: ConfigContext): ExpoConfig => {
         },
       ],
       [
+        "expo-build-properties",
+        {
+          // react-native-webgpu: AHardwareBuffer (API 26), iOS 17.
+          android: { minSdkVersion: 26 },
+          ios: { deploymentTarget: "17.0" },
+        },
+      ],
+      [
         "expo-dev-client",
         {
           launchMode: "most-recent",

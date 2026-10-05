@@ -11,6 +11,7 @@
 #import <type_traits>
 
 #include "HybridNitroVtoViewSpecSwift.hpp"
+#include "HybridArFaceSessionSpecSwift.hpp"
 
 @interface NitroVtoAutolinking : NSObject
 @end
@@ -25,6 +26,13 @@
     "NitroVtoView",
     []() -> std::shared_ptr<HybridObject> {
       std::shared_ptr<HybridNitroVtoViewSpec> hybridObject = NitroVto::NitroVtoAutolinking::createNitroVtoView();
+      return hybridObject;
+    }
+  );
+  HybridObjectRegistry::registerHybridObjectConstructor(
+    "ArFaceSession",
+    []() -> std::shared_ptr<HybridObject> {
+      std::shared_ptr<HybridArFaceSessionSpec> hybridObject = NitroVto::NitroVtoAutolinking::createArFaceSession();
       return hybridObject;
     }
   );

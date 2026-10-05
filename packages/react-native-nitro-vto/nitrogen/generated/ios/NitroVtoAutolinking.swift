@@ -23,4 +23,16 @@ public final class NitroVtoAutolinking {
   public static func isNitroVtoViewRecyclable() -> Bool {
     return HybridNitroVtoView.self is any RecyclableView.Type
   }
+  
+  public static func createArFaceSession() -> bridge.std__shared_ptr_HybridArFaceSessionSpec_ {
+    let hybridObject = HybridArFaceSession()
+    return { () -> bridge.std__shared_ptr_HybridArFaceSessionSpec_ in
+      let __cxxWrapped = hybridObject.getCxxWrapper()
+      return __cxxWrapped.getCxxPart()
+    }()
+  }
+  
+  public static func isArFaceSessionRecyclable() -> Bool {
+    return HybridArFaceSession.self is any RecyclableView.Type
+  }
 }

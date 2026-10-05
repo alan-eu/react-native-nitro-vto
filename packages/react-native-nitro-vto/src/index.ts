@@ -13,6 +13,12 @@ export type { ArUnavailableReason, NitroVtoViewProps, NitroVtoViewMethods };
 export type { HybridRef } from "react-native-nitro-modules";
 
 export const nitroVtoVersion = version;
+
+// PoC: three.js on react-native-webgpu, platform face tracking (POC.md).
+export { VtoView } from "./VtoView";
+export type { VtoBackend, VtoViewMethods, VtoViewProps } from "./VtoView";
+export { VtoScene } from "./renderer/VtoScene";
+export type { FacePose, FaceTopology } from "./renderer/types";
 /**
  * NitroVtoView is a React Native component for virtual try-on of glasses.
  * It uses ARCore/ARKit for face tracking and Filament for 3D rendering.

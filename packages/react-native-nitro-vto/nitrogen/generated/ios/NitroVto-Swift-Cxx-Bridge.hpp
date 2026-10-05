@@ -10,22 +10,34 @@
 // Forward declarations of C++ defined types
 // Forward declaration of `ArUnavailableReason` to properly resolve imports.
 namespace margelo::nitro::nitrovto { enum class ArUnavailableReason; }
+// Forward declaration of `HybridArFaceFrameSpec` to properly resolve imports.
+namespace margelo::nitro::nitrovto { class HybridArFaceFrameSpec; }
+// Forward declaration of `HybridArFaceSessionSpec` to properly resolve imports.
+namespace margelo::nitro::nitrovto { class HybridArFaceSessionSpec; }
 // Forward declaration of `HybridNitroVtoViewSpec` to properly resolve imports.
 namespace margelo::nitro::nitrovto { class HybridNitroVtoViewSpec; }
 
 // Forward declarations of Swift defined types
+// Forward declaration of `HybridArFaceFrameSpec_cxx` to properly resolve imports.
+namespace NitroVto { class HybridArFaceFrameSpec_cxx; }
+// Forward declaration of `HybridArFaceSessionSpec_cxx` to properly resolve imports.
+namespace NitroVto { class HybridArFaceSessionSpec_cxx; }
 // Forward declaration of `HybridNitroVtoViewSpec_cxx` to properly resolve imports.
 namespace NitroVto { class HybridNitroVtoViewSpec_cxx; }
 
 // Include C++ defined types
 #include "ArUnavailableReason.hpp"
+#include "HybridArFaceFrameSpec.hpp"
+#include "HybridArFaceSessionSpec.hpp"
 #include "HybridNitroVtoViewSpec.hpp"
+#include <NitroModules/ArrayBuffer.hpp>
 #include <NitroModules/Result.hpp>
 #include <exception>
 #include <functional>
 #include <memory>
 #include <optional>
 #include <string>
+#include <vector>
 
 /**
  * Contains specialized versions of C++ templated types so they can be accessed from Swift,
@@ -33,6 +45,92 @@ namespace NitroVto { class HybridNitroVtoViewSpec_cxx; }
  */
 namespace margelo::nitro::nitrovto::bridge::swift {
 
+  // pragma MARK: std::vector<double>
+  /**
+   * Specialized version of `std::vector<double>`.
+   */
+  using std__vector_double_ = std::vector<double>;
+  inline std::vector<double> create_std__vector_double_(size_t size) noexcept {
+    std::vector<double> vector;
+    vector.reserve(size);
+    return vector;
+  }
+  
+  // pragma MARK: std::shared_ptr<HybridArFaceFrameSpec>
+  /**
+   * Specialized version of `std::shared_ptr<HybridArFaceFrameSpec>`.
+   */
+  using std__shared_ptr_HybridArFaceFrameSpec_ = std::shared_ptr<HybridArFaceFrameSpec>;
+  std::shared_ptr<HybridArFaceFrameSpec> create_std__shared_ptr_HybridArFaceFrameSpec_(void* NON_NULL swiftUnsafePointer) noexcept;
+  void* NON_NULL get_std__shared_ptr_HybridArFaceFrameSpec_(std__shared_ptr_HybridArFaceFrameSpec_ cppType);
+  
+  // pragma MARK: std::weak_ptr<HybridArFaceFrameSpec>
+  using std__weak_ptr_HybridArFaceFrameSpec_ = std::weak_ptr<HybridArFaceFrameSpec>;
+  inline std__weak_ptr_HybridArFaceFrameSpec_ weakify_std__shared_ptr_HybridArFaceFrameSpec_(const std::shared_ptr<HybridArFaceFrameSpec>& strong) noexcept { return strong; }
+  
+  // pragma MARK: Result<std::shared_ptr<ArrayBuffer>>
+  using Result_std__shared_ptr_ArrayBuffer__ = Result<std::shared_ptr<ArrayBuffer>>;
+  inline Result_std__shared_ptr_ArrayBuffer__ create_Result_std__shared_ptr_ArrayBuffer__(const std::shared_ptr<ArrayBuffer>& value) noexcept {
+    return Result<std::shared_ptr<ArrayBuffer>>::withValue(value);
+  }
+  inline Result_std__shared_ptr_ArrayBuffer__ create_Result_std__shared_ptr_ArrayBuffer__(const std::exception_ptr& error) noexcept {
+    return Result<std::shared_ptr<ArrayBuffer>>::withError(error);
+  }
+  
+  // pragma MARK: Result<void>
+  using Result_void_ = Result<void>;
+  inline Result_void_ create_Result_void_() noexcept {
+    return Result<void>::withValue();
+  }
+  inline Result_void_ create_Result_void_(const std::exception_ptr& error) noexcept {
+    return Result<void>::withError(error);
+  }
+  
+  // pragma MARK: std::optional<std::shared_ptr<HybridArFaceFrameSpec>>
+  /**
+   * Specialized version of `std::optional<std::shared_ptr<HybridArFaceFrameSpec>>`.
+   */
+  using std__optional_std__shared_ptr_HybridArFaceFrameSpec__ = std::optional<std::shared_ptr<HybridArFaceFrameSpec>>;
+  inline std::optional<std::shared_ptr<HybridArFaceFrameSpec>> create_std__optional_std__shared_ptr_HybridArFaceFrameSpec__(const std::shared_ptr<HybridArFaceFrameSpec>& value) noexcept {
+    return std::optional<std::shared_ptr<HybridArFaceFrameSpec>>(value);
+  }
+  inline bool has_value_std__optional_std__shared_ptr_HybridArFaceFrameSpec__(const std::optional<std::shared_ptr<HybridArFaceFrameSpec>>& optional) noexcept {
+    return optional.has_value();
+  }
+  inline std::shared_ptr<HybridArFaceFrameSpec> get_std__optional_std__shared_ptr_HybridArFaceFrameSpec__(const std::optional<std::shared_ptr<HybridArFaceFrameSpec>>& optional) noexcept {
+    return optional.value();
+  }
+  
+  // pragma MARK: std::shared_ptr<HybridArFaceSessionSpec>
+  /**
+   * Specialized version of `std::shared_ptr<HybridArFaceSessionSpec>`.
+   */
+  using std__shared_ptr_HybridArFaceSessionSpec_ = std::shared_ptr<HybridArFaceSessionSpec>;
+  std::shared_ptr<HybridArFaceSessionSpec> create_std__shared_ptr_HybridArFaceSessionSpec_(void* NON_NULL swiftUnsafePointer) noexcept;
+  void* NON_NULL get_std__shared_ptr_HybridArFaceSessionSpec_(std__shared_ptr_HybridArFaceSessionSpec_ cppType);
+  
+  // pragma MARK: std::weak_ptr<HybridArFaceSessionSpec>
+  using std__weak_ptr_HybridArFaceSessionSpec_ = std::weak_ptr<HybridArFaceSessionSpec>;
+  inline std__weak_ptr_HybridArFaceSessionSpec_ weakify_std__shared_ptr_HybridArFaceSessionSpec_(const std::shared_ptr<HybridArFaceSessionSpec>& strong) noexcept { return strong; }
+  
+  // pragma MARK: Result<std::string>
+  using Result_std__string_ = Result<std::string>;
+  inline Result_std__string_ create_Result_std__string_(const std::string& value) noexcept {
+    return Result<std::string>::withValue(value);
+  }
+  inline Result_std__string_ create_Result_std__string_(const std::exception_ptr& error) noexcept {
+    return Result<std::string>::withError(error);
+  }
+  
+  // pragma MARK: Result<std::optional<std::shared_ptr<HybridArFaceFrameSpec>>>
+  using Result_std__optional_std__shared_ptr_HybridArFaceFrameSpec___ = Result<std::optional<std::shared_ptr<HybridArFaceFrameSpec>>>;
+  inline Result_std__optional_std__shared_ptr_HybridArFaceFrameSpec___ create_Result_std__optional_std__shared_ptr_HybridArFaceFrameSpec___(const std::optional<std::shared_ptr<HybridArFaceFrameSpec>>& value) noexcept {
+    return Result<std::optional<std::shared_ptr<HybridArFaceFrameSpec>>>::withValue(value);
+  }
+  inline Result_std__optional_std__shared_ptr_HybridArFaceFrameSpec___ create_Result_std__optional_std__shared_ptr_HybridArFaceFrameSpec___(const std::exception_ptr& error) noexcept {
+    return Result<std::optional<std::shared_ptr<HybridArFaceFrameSpec>>>::withError(error);
+  }
+  
   // pragma MARK: std::function<void(const std::string& /* modelUrl */)>
   /**
    * Specialized version of `std::function<void(const std::string&)>`.
@@ -200,14 +298,5 @@ namespace margelo::nitro::nitrovto::bridge::swift {
   // pragma MARK: std::weak_ptr<HybridNitroVtoViewSpec>
   using std__weak_ptr_HybridNitroVtoViewSpec_ = std::weak_ptr<HybridNitroVtoViewSpec>;
   inline std__weak_ptr_HybridNitroVtoViewSpec_ weakify_std__shared_ptr_HybridNitroVtoViewSpec_(const std::shared_ptr<HybridNitroVtoViewSpec>& strong) noexcept { return strong; }
-  
-  // pragma MARK: Result<void>
-  using Result_void_ = Result<void>;
-  inline Result_void_ create_Result_void_() noexcept {
-    return Result<void>::withValue();
-  }
-  inline Result_void_ create_Result_void_(const std::exception_ptr& error) noexcept {
-    return Result<void>::withError(error);
-  }
 
 } // namespace margelo::nitro::nitrovto::bridge::swift

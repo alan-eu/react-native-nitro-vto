@@ -1,0 +1,51 @@
+# PoC: unified three.js renderer + pluggable tracking backends
+
+Branch `poc/webgpu-unified`. Goal: one renderer (three.js `WebGPURenderer`) on every platform —
+react-native-webgpu on mobile, browser WebGPU on web — fed by the best tracking backend available.
+Filament is not used on this branch (it stays on `main`).
+
+Prior art: the `skia-threejs-explo` spike (ARCore → AHardwareBuffer → react-native-webgpu → three.js
+at 30 fps on a Galaxy A54 / ~26 fps camera-bound on a Pixel 5, refractive lenses).
+
+## Tracking backends
+
+All produce, per camera frame: the camera image as a GPU external texture (+ rotation/mirroring),
+the face pose (face-local → camera, metres), the face mesh vertices, and the mesh topology
+(triangles, hole loops to close, nose-bridge vertices).
+
+| Backend | Platform | Camera | Face data | Mesh |
+|---|---|---|---|---|
+| `arkit` | iOS (A12+) | ARKit `ARFrame.capturedImage` (CVPixelBuffer, NV12) | `ARFaceAnchor` transform + geometry | 1220 vertices, bridge 818/366 |
+| `arcore` | Android (ARCore certified, API 27+) | ARCore `EXPOSE_HARDWARE_BUFFER` (AHardwareBuffer, opaque YCbCr) | `AugmentedFace` centre pose + mesh | 468 vertices, bridge 351/122 |
+| `mediapipe` | Android/iOS fallback | VisionCamera frames | MediaPipe Tasks `FaceLandmarker` (GPU), model downloaded at runtime | 468 (+10 iris), bridge 351/122 |
+| `web` | browser | `getUserMedia` | transformers.js + MediaPipe ONNX graphs on WebGPU | 468, bridge 351/122 |
+
+Selection: automatic (`arkit`/`arcore` when supported, else `mediapipe`; `web` on web), overridable by prop.
+
+## Renderer
+
+`VtoScene` (three.js): camera background, glasses (GLB, temple articulation), depth-only face
+occluder (holes closed) + back plane, refractive lenses (`KHR_materials_transmission`).
+Mobile: runs on a worklet runtime, renders to a react-native-webgpu `<Canvas>`; GLB textures decoded
+with `RNWebGPU.createImageBitmap`. Web: same scene on a `<canvas>`.
+
+## Public API
+
+A `VtoView` component keeping the `NitroVtoView` contract where it applies (`modelUrl`, `isActive`,
+`isClipOn`, `forwardOffset`, `debug`, `onModelLoaded`, `onFaceTracked`, `onGlassesDisplayed`,
+`onArUnavailable`), plus `backend?: 'auto' | 'arkit' | 'arcore' | 'mediapipe'` and the fallback
+model URLs.
+
+## Stages
+
+1. [x] Android `arcore` backend + three.js renderer in the package; example app on the spike's stack
+       (Expo 58 / RN 0.88 / worklets 0.13 Bundle Mode / react-native-webgpu 0.10). `VtoView` renders on
+       the Galaxy A54 (glasses from static.alan.com, textures via `RNWebGPU.createImageBitmap`).
+2. [ ] iOS `arkit` backend (ARKit twin).
+3. [ ] Backend interface + `VtoView` component + automatic selection.
+4. [ ] `web` backend + web renderer.
+5. [ ] `mediapipe` fallback with async model download.
+6. [ ] Remove Filament code from the branch; ADR for the new architecture.
+
+Not in the first pass (Filament features to port later): IBL + AR light estimation, clip-on lens
+material, preview mode (orbit camera), SSAO/TAA.

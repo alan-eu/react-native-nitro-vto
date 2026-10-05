@@ -1,18 +1,28 @@
 {
   "$schema": "https://nitro.margelo.com/nitro.schema.json",
-  "cxxNamespace": ["nitrovto"],
+  "cxxNamespace": [
+    "nitrovto"
+  ],
   "ios": {
     "iosModuleName": "NitroVto"
   },
   "android": {
-    "androidNamespace": ["nitrovto"],
+    "androidNamespace": [
+      "nitrovto"
+    ],
     "androidCxxLibName": "NitroVto"
   },
   "autolinking": {
     "NitroVtoView": {
       "kotlin": "HybridNitroVtoView",
       "swift": "HybridNitroVtoView"
+    },
+    "ArFaceSession": {
+      "kotlin": "HybridArFaceSession",
+      "swift": "HybridArFaceSession"
     }
   },
-  "ignorePaths": ["**/node_modules"]
+  "ignorePaths": [
+    "**/node_modules"
+  ]
 }

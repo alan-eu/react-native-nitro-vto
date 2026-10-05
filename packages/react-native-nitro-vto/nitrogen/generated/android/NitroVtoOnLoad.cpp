@@ -15,6 +15,8 @@
 #include <fbjni/fbjni.h>
 #include <NitroModules/HybridObjectRegistry.hpp>
 
+#include "JHybridArFaceFrameSpec.hpp"
+#include "JHybridArFaceSessionSpec.hpp"
 #include "JHybridNitroVtoViewSpec.hpp"
 #include "JFunc_void_std__string.hpp"
 #include "JFunc_void.hpp"
@@ -38,12 +40,22 @@ struct JHybridNitroVtoViewSpecImpl: public jni::JavaClass<JHybridNitroVtoViewSpe
     return javaPart->getJHybridNitroVtoViewSpec();
   }
 };
+struct JHybridArFaceSessionSpecImpl: public jni::JavaClass<JHybridArFaceSessionSpecImpl, JHybridArFaceSessionSpec::JavaPart> {
+  static constexpr auto kJavaDescriptor = "Lcom/margelo/nitro/nitrovto/HybridArFaceSession;";
+  static std::shared_ptr<JHybridArFaceSessionSpec> create() {
+    static const auto constructorFn = javaClassStatic()->getConstructor<JHybridArFaceSessionSpecImpl::javaobject()>();
+    jni::local_ref<JHybridArFaceSessionSpec::JavaPart> javaPart = javaClassStatic()->newObject(constructorFn);
+    return javaPart->getJHybridArFaceSessionSpec();
+  }
+};
 
 void registerAllNatives() {
   using namespace margelo::nitro;
   using namespace margelo::nitro::nitrovto;
 
   // Register native JNI methods
+  margelo::nitro::nitrovto::JHybridArFaceFrameSpec::CxxPart::registerNatives();
+  margelo::nitro::nitrovto::JHybridArFaceSessionSpec::CxxPart::registerNatives();
   margelo::nitro::nitrovto::JHybridNitroVtoViewSpec::CxxPart::registerNatives();
   margelo::nitro::nitrovto::JFunc_void_std__string_cxx::registerNatives();
   margelo::nitro::nitrovto::JFunc_void_cxx::registerNatives();
@@ -55,6 +67,12 @@ void registerAllNatives() {
     "NitroVtoView",
     []() -> std::shared_ptr<HybridObject> {
       return JHybridNitroVtoViewSpecImpl::create();
+    }
+  );
+  HybridObjectRegistry::registerHybridObjectConstructor(
+    "ArFaceSession",
+    []() -> std::shared_ptr<HybridObject> {
+      return JHybridArFaceSessionSpecImpl::create();
     }
   );
 }

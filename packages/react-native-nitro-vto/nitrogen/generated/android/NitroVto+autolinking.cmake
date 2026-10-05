@@ -33,9 +33,13 @@ target_sources(
   # Autolinking Setup
   ../nitrogen/generated/android/NitroVtoOnLoad.cpp
   # Shared Nitrogen C++ sources
+  ../nitrogen/generated/shared/c++/HybridArFaceFrameSpec.cpp
+  ../nitrogen/generated/shared/c++/HybridArFaceSessionSpec.cpp
   ../nitrogen/generated/shared/c++/HybridNitroVtoViewSpec.cpp
   ../nitrogen/generated/shared/c++/views/HybridNitroVtoViewComponent.cpp
   # Android-specific Nitrogen C++ sources
+  ../nitrogen/generated/android/c++/JHybridArFaceFrameSpec.cpp
+  ../nitrogen/generated/android/c++/JHybridArFaceSessionSpec.cpp
   ../nitrogen/generated/android/c++/JHybridNitroVtoViewSpec.cpp
   ../nitrogen/generated/android/c++/views/JHybridNitroVtoViewStateUpdater.cpp
 )
