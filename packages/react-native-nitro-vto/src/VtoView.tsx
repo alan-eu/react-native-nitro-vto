@@ -21,7 +21,7 @@ import { drawMediaPipeFrame, startMediaPipeBackend, stopMediaPipeBackend } from 
 import { callOnRuntime } from "./native/runtimeCall";
 
 // "auto": the platform's AR framework (ARKit / ARCore) when available, else
-// MediaPipe on VisionCamera frames.
+// (Android) MediaPipe on VisionCamera frames.
 export type VtoBackend = "auto" | "arkit" | "arcore" | "mediapipe";
 
 const DEFAULT_MEDIAPIPE_MODEL = "https://static.alan.com/shop/pd/models/v1/face_landmarker.task";
@@ -142,7 +142,9 @@ export const VtoView = forwardRef<VtoViewMethods, VtoViewProps>(function VtoView
         return;
       }
       props.current.onArUnavailable?.(availability as ArUnavailableReason);
-      if (backend !== "auto") {
+      // The MediaPipe fallback is Android-only (iOS 17+ iPhones all have
+      // ARKit face tracking).
+      if (backend !== "auto" || Platform.OS === "ios") {
         setMode({ kind: "unavailable" });
         return;
       }

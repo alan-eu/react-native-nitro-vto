@@ -73,7 +73,7 @@ export default function WebGpuVto() {
         <View style={styles.row}>
           <Button label={MODELS[model].name} onPress={() => setModel((m) => (m + 1) % MODELS.length)} />
           <Button label={debug ? "Occluder: on" : "Occluder: off"} onPress={() => setDebug((d) => !d)} />
-          {Platform.OS === "web" ? null : (
+          {Platform.OS !== "android" ? null : (
             <Button
               label={`Backend: ${backend}`}
               onPress={() => {

@@ -52,8 +52,10 @@ Pod::Spec.new do |s|
   s.dependency 'React-jsi'
   s.dependency 'React-callinvoker'
   s.dependency 'Filament', '1.71.4'
-  # PoC fallback tracking (FaceLandmarker) on VisionCamera frames.
-  s.dependency 'MediaPipeTasksVision', '1.0.0'
+  # No MediaPipe on iOS: its pods hang React Native at startup (their bundled
+  # glog / abseil clash with React Native's), and the fallback isn't needed
+  # there: iOS 17 (react-native-webgpu's minimum) means an A12+ iPhone, which
+  # all support ARKit face tracking. The FaceLandmarker spec is a stub on iOS.
   s.dependency 'VisionCamera'
   install_modules_dependencies(s)
 end

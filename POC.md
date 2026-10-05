@@ -61,8 +61,11 @@ model URLs.
        downloads `face_landmarker.task` once into the app cache and verifies it. Pose = MediaPipe's
        facial transformation matrix (cm → m) with a 63° projection; occluder = canonical face.
        `backend="auto"` falls back to it when ARKit / ARCore is unavailable (`backend="mediapipe"` forces
-       it). Galaxy A54: ~10 fps drawn (detection on the camera thread + CPU frame upload). iOS: builds,
-       on-device check pending.
+       it). Galaxy A54: ~10 fps drawn (detection on the camera thread + CPU frame upload).
+       **Android only**: MediaPipe's iOS pods hang React Native at startup (bisected: white screen
+       with them, fine without), and iOS doesn't need a fallback — iOS 17 (react-native-webgpu's
+       minimum) only runs on A12+ iPhones, which all support ARKit face tracking. On iOS the
+       `FaceLandmarker` is a stub and `VtoView` reports `onArUnavailable` (e.g. old iPads).
 6. [ ] Remove Filament code from the branch; ADR for the new architecture.
 
 PoC shortcut: `noUncheckedIndexedAccess` is off in the package tsconfig (the ported numerical code
