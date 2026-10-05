@@ -53,3 +53,8 @@ screenshots/
 *.log
 .env
 android/.settings/org.eclipse.buildship.core.prefs
+
+# PoC: web ONNX models (to host next to the .task, see POC.md)
+example/public/models/
+example/public/test/
+example/public/glbs/

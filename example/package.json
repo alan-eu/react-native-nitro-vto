@@ -37,7 +37,8 @@
     "react-native-web": "~0.21.0",
     "react-native-webgpu": "0.10.4",
     "react-native-worklets": "0.13.0",
-    "three": "0.186.1"
+    "three": "0.186.1",
+    "@huggingface/transformers": "4.3.0"
   },
   "devDependencies": {
     "@types/react": "~19.3.0",

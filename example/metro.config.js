@@ -24,5 +24,8 @@ config.resolver.resolveRequest = (context, moduleName, platform) => {
   return (upstreamResolve ?? context.resolveRequest)(context, moduleName, platform);
 };
 config.resolver.unstable_enablePackageExports = true;
+// Web: onnxruntime-web (transformers.js) has an `import(variable)` Metro
+// can't resolve statically; only its unused worker-proxy path reaches it.
+config.transformer.dynamicDepsInPackages = "throwAtRuntime";
 
 module.exports = getBundleModeMetroConfig(config);

@@ -2,6 +2,10 @@ import { VtoView, type VtoViewMethods } from "@alaneu/react-native-nitro-vto";
 import { useEffect, useRef, useState } from "react";
 import { PermissionsAndroid, Platform, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
+// static.alan.com sends no CORS headers, so on web the models the repo ships
+// (misc/models, copied to public/glbs) are served from the dev server.
+const webUrl = (url: string) => (Platform.OS === "web" ? `/glbs/${url.split("/").pop()}` : url);
+
 const MODELS = [
   { name: "Calypso", url: "https://static.alan.com/shop/vto/878082.glb" },
   { name: "Nénuphar", url: "https://static.alan.com/shop/vto/680048.glb" },
@@ -42,7 +46,9 @@ export default function WebGpuVto() {
         <VtoView
           ref={vto}
           style={StyleSheet.absoluteFill}
-          modelUrl={MODELS[model].url}
+          modelUrl={webUrl(MODELS[model].url)}
+          // Web test runs: ?video=<url> plays a file instead of the webcam.
+          {...(Platform.OS === "web" ? { webVideoUrl: new URLSearchParams(globalThis.location?.search).get("video") ?? undefined } : {})}
           debug={debug}
           onModelLoaded={(url) => setStatus(`loaded ${url.split("/").pop()} in ${since()}`)}
           onFaceTracked={() => setStatus((s) => `${s} · face tracked`)}

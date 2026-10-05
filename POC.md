@@ -49,9 +49,18 @@ model URLs.
        generic `FrameInput` (camera buffer + orientation, GL projection, face pose); `native/arBackend.ts`
        feeds it from ARKit / ARCore. `backend` prop: `auto` → the platform AR framework (MediaPipe
        fallback: stage 5).
-4. [ ] `web` backend + web renderer.
+4. [x] `web` backend + web renderer (`VtoView.web.tsx`, `web/webVto.ts`): getUserMedia, transformers.js
+       (onnxruntime-web, WebGPU) on MediaPipe's ONNX graphs, pose solver, the same `VtoScene`. Chrome
+       (M-series Mac): ~85–115 fps, inference ~5 ms. transformers.js is loaded at runtime from jsdelivr
+       (`transformersUrl` prop): Metro can't bundle onnxruntime-web (`import(variable)`, WASM). Web
+       models: `webModelBaseUrl` (example serves them from `public/models`, to be hosted). static.alan.com
+       sends no CORS headers, so browsers can't fetch its GLBs (the example serves `misc/models` locally).
+       Test source: `?video=<image|video url>` (images get synthetic motion; hidden tabs don't play video).
 5. [ ] `mediapipe` fallback with async model download.
 6. [ ] Remove Filament code from the branch; ADR for the new architecture.
+
+PoC shortcut: `noUncheckedIndexedAccess` is off in the package tsconfig (the ported numerical code
+indexes typed arrays everywhere).
 
 Not in the first pass (Filament features to port later): IBL + AR light estimation, clip-on lens
 material, preview mode (orbit camera), SSAO/TAA.

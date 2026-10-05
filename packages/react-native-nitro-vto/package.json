@@ -5,7 +5,7 @@
   "main": "lib/commonjs/index.js",
   "module": "lib/module/index.js",
   "types": "lib/typescript/src/index.d.ts",
-  "react-native": "src/index.ts",
+  "react-native": "src/index",
   "source": "src/index.ts",
   "files": [
     "src",
@@ -82,7 +82,8 @@
     "react-native-worklets": "0.13.0",
     "three": "0.186.1",
     "@types/three": "^0.186.0",
-    "@webgpu/types": "^0.1.74"
+    "@webgpu/types": "^0.1.74",
+    "@huggingface/transformers": "4.3.0"
   },
   "peerDependencies": {
     "react": ">=18.0.0",
@@ -90,7 +91,8 @@
     "react-native-nitro-modules": ">=0.37.0",
     "react-native-webgpu": ">=0.10.4",
     "react-native-worklets": ">=0.13.0",
-    "three": ">=0.186.0"
+    "three": ">=0.186.0",
+    "@huggingface/transformers": ">=4.3.0"
   },
   "react-native-builder-bob": {
     "source": "src",
@@ -115,5 +117,11 @@
     "github": {
       "release": false
     }
-  }
+  },
+  "peerDependenciesMeta": {
+    "@huggingface/transformers": {
+      "optional": true
+    }
+  },
+  "browser": "src/index.web.ts"
 }
