@@ -45,7 +45,10 @@ model URLs.
        ARKit's `420f` (full-range biplanar) buffers aren't importable by Dawn ("Unsupported IOSurface
        format"), so frames are converted to BGRA with `VTPixelTransferSession` (~2 ms). The background
        uses ARKit's inverse `displayTransform` (crop / rotation / mirroring), like the Filament path.
-3. [ ] Backend interface + `VtoView` component + automatic selection.
+3. [x] Backend interface + `VtoView` component + automatic selection. `native/renderer.ts` takes a
+       generic `FrameInput` (camera buffer + orientation, GL projection, face pose); `native/arBackend.ts`
+       feeds it from ARKit / ARCore. `backend` prop: `auto` → the platform AR framework (MediaPipe
+       fallback: stage 5).
 4. [ ] `web` backend + web renderer.
 5. [ ] `mediapipe` fallback with async model download.
 6. [ ] Remove Filament code from the branch; ADR for the new architecture.

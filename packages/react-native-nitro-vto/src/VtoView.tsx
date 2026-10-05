@@ -1,5 +1,5 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
-import { PixelRatio, StyleSheet, View, type ViewProps } from "react-native";
+import { PixelRatio, Platform, StyleSheet, View, type ViewProps } from "react-native";
 import { NitroModules } from "react-native-nitro-modules";
 import { Canvas, useCanvasRef } from "react-native-webgpu";
 import { createWorkletRuntime, scheduleOnRuntime, type WorkletRuntime } from "react-native-worklets";
@@ -7,17 +7,18 @@ import { installWebGPU } from "react-native-webgpu";
 import type { ArUnavailableReason } from "./specs/NitroVtoView.nitro";
 import type { ArFaceSession } from "./specs/ArFaceSession.nitro";
 import {
-  loadArGlasses,
-  setArDebug,
-  setArForwardOffset,
-  setArGlassesVisible,
-  startArRenderer,
-  stopArRenderer,
-  type ArRendererEvent,
+  loadGlasses,
+  setDebug,
+  setForwardOffset,
+  setGlassesVisible,
+  startRenderer,
+  stopRenderer,
   type RNWebGPUApi,
-} from "./native/arRenderer";
+} from "./native/renderer";
+import { startArBackend, stopArBackend, type BackendEvent } from "./native/arBackend";
 import { callOnRuntime } from "./native/runtimeCall";
 
+// "auto": the platform's AR framework (ARKit / ARCore) when available.
 export type VtoBackend = "auto" | "arkit" | "arcore";
 
 export interface VtoViewProps extends ViewProps {
@@ -60,7 +61,7 @@ const rnwebgpu = () => (globalThis as unknown as { RNWebGPU: RNWebGPUApi }).RNWe
  * `importForwarding: { relativePaths: ["react-native-nitro-vto/src"] }`.
  */
 export const VtoView = forwardRef<VtoViewMethods, VtoViewProps>(function VtoView(
-  { modelUrl, isActive = true, forwardOffset = 0.005, debug = false, onModelLoaded, onFaceTracked, onGlassesDisplayed, onArUnavailable, onError, onStats, style, ...viewProps },
+  { modelUrl, isActive = true, forwardOffset = 0.005, debug = false, backend = "auto", onModelLoaded, onFaceTracked, onGlassesDisplayed, onArUnavailable, onError, onStats, style, ...viewProps },
   ref
 ) {
   const canvasRef = useCanvasRef();
@@ -87,16 +88,22 @@ export const VtoView = forwardRef<VtoViewMethods, VtoViewProps>(function VtoView
   useImperativeHandle(ref, () => ({
     hideGlasses: () => runOnRenderer(() => {
       "worklet";
-      setArGlassesVisible(false);
+      setGlassesVisible(false);
     }),
     showGlasses: () => runOnRenderer(() => {
       "worklet";
-      setArGlassesVisible(true);
+      setGlassesVisible(true);
     }),
   }));
 
-  // Availability (once).
+  // Backend availability (once).
   useEffect(() => {
+    const platformAr = Platform.OS === "ios" ? "arkit" : "arcore";
+    if (backend !== "auto" && backend !== platformAr) {
+      setUnavailable(true);
+      props.current.onArUnavailable?.("device-not-capable");
+      return;
+    }
     const s = NitroModules.createHybridObject<ArFaceSession>("ArFaceSession");
     const availability = s.checkAvailability();
     if (availability !== "supported") {
@@ -126,7 +133,7 @@ export const VtoView = forwardRef<VtoViewMethods, VtoViewProps>(function VtoView
       return;
     }
     faceTrackedOnce.current = false;
-    const onEvent = (event: ArRendererEvent, detail: string) => {
+    const onEvent = (event: BackendEvent, detail: string) => {
       if (event === "error") props.current.onError?.(detail);
       else if (event === "stats") props.current.onStats?.(detail);
       else {
@@ -139,21 +146,16 @@ export const VtoView = forwardRef<VtoViewMethods, VtoViewProps>(function VtoView
       }
     };
     const rt = (rendererRuntime ??= createWorkletRuntime({ name: "nitro-vto-renderer" }));
-    const cfg = {
-      session: NitroModules.box(s),
-      rnwebgpu: rnwebgpu(),
-      contextId: canvas.getContextId(),
-      width,
-      height,
-      debug,
-      forwardOffset,
-      onEvent,
-    };
+    const api = rnwebgpu();
+    const rendererConfig = { rnwebgpu: api, contextId: canvas.getContextId(), width, height, debug, forwardOffset };
+    const backendConfig = { session: NitroModules.box(s), rnwebgpu: api, onEvent };
     let cancelled = false;
-    callOnRuntime(rt, () => {
+    callOnRuntime(rt, async () => {
       "worklet";
       installWebGPU();
-      return startArRenderer(cfg);
+      const r = await startRenderer(rendererConfig);
+      startArBackend(backendConfig);
+      return r;
     })
       .then(() => !cancelled && setReady(true))
       .catch((e) => props.current.onError?.(e instanceof Error ? e.message : String(e)));
@@ -164,7 +166,8 @@ export const VtoView = forwardRef<VtoViewMethods, VtoViewProps>(function VtoView
       displayedUrl.current = null;
       scheduleOnRuntime(rt, () => {
         "worklet";
-        stopArRenderer();
+        stopArBackend();
+        stopRenderer();
       });
       // Let the renderer drop its last frame before the session closes.
       setTimeout(() => s.stop(), 100);
@@ -179,7 +182,7 @@ export const VtoView = forwardRef<VtoViewMethods, VtoViewProps>(function VtoView
     const url = modelUrl;
     callOnRuntime(rendererRuntime, () => {
       "worklet";
-      return loadArGlasses(url);
+      return loadGlasses(url);
     })
       .then((r) => {
         if (r.stale || props.current.modelUrl !== url) return;
@@ -194,8 +197,8 @@ export const VtoView = forwardRef<VtoViewMethods, VtoViewProps>(function VtoView
     if (!ready) return;
     runOnRenderer(() => {
       "worklet";
-      setArDebug(debug);
-      setArForwardOffset(forwardOffset);
+      setDebug(debug);
+      setForwardOffset(forwardOffset);
     });
   }, [ready, debug, forwardOffset]);
 
