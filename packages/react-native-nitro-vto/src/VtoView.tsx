@@ -37,6 +37,8 @@ export interface VtoViewProps extends ViewProps {
   onGlassesDisplayed?: (url: string) => void;
   onArUnavailable?: (reason: ArUnavailableReason) => void;
   onError?: (message: string) => void;
+  /** Rendering / tracking rates, about every 2 s. */
+  onStats?: (stats: string) => void;
 }
 
 export interface VtoViewMethods {
@@ -58,7 +60,7 @@ const rnwebgpu = () => (globalThis as unknown as { RNWebGPU: RNWebGPUApi }).RNWe
  * `importForwarding: { relativePaths: ["react-native-nitro-vto/src"] }`.
  */
 export const VtoView = forwardRef<VtoViewMethods, VtoViewProps>(function VtoView(
-  { modelUrl, isActive = true, forwardOffset = 0.005, debug = false, onModelLoaded, onFaceTracked, onGlassesDisplayed, onArUnavailable, onError, style, ...viewProps },
+  { modelUrl, isActive = true, forwardOffset = 0.005, debug = false, onModelLoaded, onFaceTracked, onGlassesDisplayed, onArUnavailable, onError, onStats, style, ...viewProps },
   ref
 ) {
   const canvasRef = useCanvasRef();
@@ -66,8 +68,8 @@ export const VtoView = forwardRef<VtoViewMethods, VtoViewProps>(function VtoView
   const [ready, setReady] = useState(false);
   const [unavailable, setUnavailable] = useState(false);
   // Latest callbacks / state, read from long-lived handlers.
-  const props = useRef({ onModelLoaded, onFaceTracked, onGlassesDisplayed, onArUnavailable, onError, modelUrl });
-  props.current = { onModelLoaded, onFaceTracked, onGlassesDisplayed, onArUnavailable, onError, modelUrl };
+  const props = useRef({ onModelLoaded, onFaceTracked, onGlassesDisplayed, onArUnavailable, onError, onStats, modelUrl });
+  props.current = { onModelLoaded, onFaceTracked, onGlassesDisplayed, onArUnavailable, onError, onStats, modelUrl };
   const session = useRef<ArFaceSession | null>(null);
   const faceTrackedOnce = useRef(false);
   const tracking = useRef(false);
@@ -126,6 +128,7 @@ export const VtoView = forwardRef<VtoViewMethods, VtoViewProps>(function VtoView
     faceTrackedOnce.current = false;
     const onEvent = (event: ArRendererEvent, detail: string) => {
       if (event === "error") props.current.onError?.(detail);
+      else if (event === "stats") props.current.onStats?.(detail);
       else {
         tracking.current = event === "faceTracked";
         if (tracking.current && !faceTrackedOnce.current) {

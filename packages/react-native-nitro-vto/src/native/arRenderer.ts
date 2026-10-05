@@ -18,7 +18,7 @@ export interface RNWebGPUApi {
   createImageBitmap: (data: ArrayBuffer | ArrayBufferView, options?: object) => Promise<ImageBitmap>;
 }
 
-export type ArRendererEvent = "faceTracked" | "faceLost" | "error";
+export type ArRendererEvent = "faceTracked" | "faceLost" | "stats" | "error";
 
 export interface ArRendererConfig {
   session: BoxedHybridObject<ArFaceSession>;
@@ -152,6 +152,8 @@ export async function startArRenderer(cfg: ArRendererConfig) {
   let cameraSet = false;
   let topologySet = false;
   let tracked = false;
+  let frames = 0;
+  let statsT = performance.now();
 
   const poseOf = (f: ArFaceFrame, mirrored: boolean) => {
     if (!f.hasFace) return null;
@@ -235,6 +237,13 @@ export async function startArRenderer(cfg: ArRendererConfig) {
         scene.render();
         blitter.blit(renderView, W / H, canvasContext.getCurrentTexture());
         canvasContext.present();
+        frames++;
+        const now = performance.now();
+        if (now - statsT > 2000) {
+          scheduleOnRN(cfg.onEvent, "stats", `${((frames * 1000) / (now - statsT)).toFixed(1)} fps drawn · tracker ${session.status}`);
+          frames = 0;
+          statsT = now;
+        }
       } catch (e) {
         state.running = false;
         scheduleOnRN(cfg.onEvent, "error", e instanceof Error ? e.message : String(e));

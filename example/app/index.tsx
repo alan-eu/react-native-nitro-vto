@@ -17,6 +17,7 @@ export default function WebGpuVto() {
   const [debug, setDebug] = useState(false);
   const [glassesShown, setGlassesShown] = useState(true);
   const [status, setStatus] = useState("starting…");
+  const [stats, setStats] = useState("");
   const vto = useRef<VtoViewMethods>(null);
   const t0 = useRef(performance.now());
 
@@ -48,12 +49,17 @@ export default function WebGpuVto() {
           onGlassesDisplayed={() => setStatus((s) => `${s} · displayed after ${since()}`)}
           onArUnavailable={(reason) => setStatus(`AR unavailable: ${reason}`)}
           onError={(message) => setStatus(`error: ${message}`)}
+          onStats={(s) => {
+            setStats(s);
+            console.log(`[vto-example] ${s}`);
+          }}
         />
       ) : (
         <Text style={styles.status}>Camera permission required</Text>
       )}
       <View style={styles.hud} pointerEvents="box-none">
         <Text style={styles.status}>{status}</Text>
+        <Text style={styles.status}>{stats}</Text>
         <View style={styles.row}>
           <Button label={MODELS[model].name} onPress={() => setModel((m) => (m + 1) % MODELS.length)} />
           <Button label={debug ? "Occluder: on" : "Occluder: off"} onPress={() => setDebug((d) => !d)} />
