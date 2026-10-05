@@ -8,8 +8,6 @@
 #pragma once
 
 // Forward declarations of C++ defined types
-// Forward declaration of `ArUnavailableReason` to properly resolve imports.
-namespace margelo::nitro::nitrovto { enum class ArUnavailableReason; }
 // Forward declaration of `FaceLandmarks` to properly resolve imports.
 namespace margelo::nitro::nitrovto { struct FaceLandmarks; }
 // Forward declaration of `HybridArFaceFrameSpec` to properly resolve imports.
@@ -20,22 +18,17 @@ namespace margelo::nitro::nitrovto { class HybridArFaceSessionSpec; }
 namespace margelo::nitro::nitrovto { class HybridFaceLandmarkerSpec; }
 // Forward declaration of `HybridFrameSpec` to properly resolve imports.
 namespace margelo::nitro::camera { class HybridFrameSpec; }
-// Forward declaration of `HybridNitroVtoViewSpec` to properly resolve imports.
-namespace margelo::nitro::nitrovto { class HybridNitroVtoViewSpec; }
 
 // Include C++ defined types
-#include "ArUnavailableReason.hpp"
 #include "FaceLandmarks.hpp"
 #include "HybridArFaceFrameSpec.hpp"
 #include "HybridArFaceSessionSpec.hpp"
 #include "HybridFaceLandmarkerSpec.hpp"
-#include "HybridNitroVtoViewSpec.hpp"
 #include <NitroModules/ArrayBuffer.hpp>
 #include <NitroModules/Promise.hpp>
 #include <NitroModules/Result.hpp>
 #include <VisionCamera/HybridFrameSpec.hpp>
 #include <exception>
-#include <functional>
 #include <memory>
 #include <optional>
 #include <string>
@@ -59,8 +52,6 @@ namespace NitroVto { class HybridArFaceSessionSpec_cxx; }
 namespace NitroVto { class HybridFaceLandmarkerSpec_cxx; }
 // Forward declaration of `HybridFrameSpec_cxx` to properly resolve imports.
 namespace VisionCamera { class HybridFrameSpec_cxx; }
-// Forward declaration of `HybridNitroVtoViewSpec_cxx` to properly resolve imports.
-namespace NitroVto { class HybridNitroVtoViewSpec_cxx; }
 
 // Include Swift defined types
 #if __has_include("NitroVto-Swift.h")

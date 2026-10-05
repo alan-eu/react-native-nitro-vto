@@ -11,7 +11,6 @@
 #include "HybridArFaceFrameSpecSwift.hpp"
 #include "HybridArFaceSessionSpecSwift.hpp"
 #include "HybridFaceLandmarkerSpecSwift.hpp"
-#include "HybridNitroVtoViewSpecSwift.hpp"
 #include "NitroVto-Swift-Cxx-Umbrella.hpp"
 #include <NitroModules/NitroDefines.hpp>
 #include <VisionCamera/VisionCamera-Swift-Cxx-Bridge.hpp>
@@ -89,38 +88,6 @@ namespace margelo::nitro::nitrovto::bridge::swift {
     }
     #endif
     NitroVto::HybridFaceLandmarkerSpec_cxx& swiftPart = swiftWrapper->getSwiftPart();
-    return swiftPart.toUnsafe();
-  }
-  
-  // pragma MARK: std::function<void()>
-  Func_void create_Func_void(void* NON_NULL swiftClosureWrapper) noexcept {
-    auto swiftClosure = NitroVto::Func_void::fromUnsafe(swiftClosureWrapper);
-    return [swiftClosure = std::move(swiftClosure)]() mutable -> void {
-      swiftClosure.call();
-    };
-  }
-  
-  // pragma MARK: std::function<void(ArUnavailableReason /* reason */)>
-  Func_void_ArUnavailableReason create_Func_void_ArUnavailableReason(void* NON_NULL swiftClosureWrapper) noexcept {
-    auto swiftClosure = NitroVto::Func_void_ArUnavailableReason::fromUnsafe(swiftClosureWrapper);
-    return [swiftClosure = std::move(swiftClosure)](ArUnavailableReason reason) mutable -> void {
-      swiftClosure.call(static_cast<int>(reason));
-    };
-  }
-  
-  // pragma MARK: std::shared_ptr<HybridNitroVtoViewSpec>
-  std::shared_ptr<HybridNitroVtoViewSpec> create_std__shared_ptr_HybridNitroVtoViewSpec_(void* NON_NULL swiftUnsafePointer) noexcept {
-    NitroVto::HybridNitroVtoViewSpec_cxx swiftPart = NitroVto::HybridNitroVtoViewSpec_cxx::fromUnsafe(swiftUnsafePointer);
-    return std::make_shared<margelo::nitro::nitrovto::HybridNitroVtoViewSpecSwift>(swiftPart);
-  }
-  void* NON_NULL get_std__shared_ptr_HybridNitroVtoViewSpec_(std__shared_ptr_HybridNitroVtoViewSpec_ cppType) {
-    std::shared_ptr<margelo::nitro::nitrovto::HybridNitroVtoViewSpecSwift> swiftWrapper = std::dynamic_pointer_cast<margelo::nitro::nitrovto::HybridNitroVtoViewSpecSwift>(cppType);
-    #ifdef NITRO_DEBUG
-    if (swiftWrapper == nullptr) [[unlikely]] {
-      throw std::runtime_error("Class \"HybridNitroVtoViewSpec\" is not implemented in Swift!");
-    }
-    #endif
-    NitroVto::HybridNitroVtoViewSpec_cxx& swiftPart = swiftWrapper->getSwiftPart();
     return swiftPart.toUnsafe();
   }
 

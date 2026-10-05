@@ -10,7 +10,6 @@
 #import "NitroVto-Swift-Cxx-Umbrella.hpp"
 #import <type_traits>
 
-#include "HybridNitroVtoViewSpecSwift.hpp"
 #include "HybridArFaceSessionSpecSwift.hpp"
 #include "HybridFaceLandmarkerSpecSwift.hpp"
 
@@ -23,13 +22,6 @@
   using namespace margelo::nitro;
   using namespace margelo::nitro::nitrovto;
 
-  HybridObjectRegistry::registerHybridObjectConstructor(
-    "NitroVtoView",
-    []() -> std::shared_ptr<HybridObject> {
-      std::shared_ptr<HybridNitroVtoViewSpec> hybridObject = NitroVto::NitroVtoAutolinking::createNitroVtoView();
-      return hybridObject;
-    }
-  );
   HybridObjectRegistry::registerHybridObjectConstructor(
     "ArFaceSession",
     []() -> std::shared_ptr<HybridObject> {

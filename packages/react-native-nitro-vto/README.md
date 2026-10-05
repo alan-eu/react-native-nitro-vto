@@ -1,104 +1,88 @@
 # @alaneu/react-native-nitro-vto
 
-React Native **new architecture** (Fabric) wrapper for the glasses virtual try-on library. Built on [Nitro Modules](https://nitro.margelo.com/) for high-performance native integration.
+Glasses virtual try-on for React Native (new architecture) and the web: ARKit / ARCore face
+tracking, a MediaPipe fallback on Android, and one three.js renderer on
+[react-native-webgpu](https://github.com/wcandillon/react-native-webgpu) (browser WebGPU on web).
+Native parts are [Nitro Modules](https://nitro.margelo.com/).
+
+> PoC branch `poc/webgpu-unified` — see the repo's `POC.md` and ADR 0023.
 
 ## Requirements
 
-- React Native ≥ 0.78 with `newArchEnabled=true`
-- `react-native-nitro-modules` ≥ 0.37
-- Android: device with ARCore support
-- iOS: device with ARKit (TrueDepth camera — no simulator)
+- React Native ≥ 0.78 (new architecture), `react-native-nitro-modules` ≥ 0.37
+- `react-native-webgpu` ≥ 0.10.4, `react-native-worklets` ≥ 0.13, `three` ≥ 0.186,
+  `react-native-vision-camera` ≥ 5.2.3 (Android fallback)
+- iOS 17+ (every iPhone running it supports ARKit face tracking), Android API 26+
+  (ARCore path: API 27+); web: a WebGPU browser, `@huggingface/transformers` (loaded at runtime)
 
 ## Install
 
 ```bash
-npm install @alaneu/react-native-nitro-vto react-native-nitro-modules
+npm install @alaneu/react-native-nitro-vto react-native-nitro-modules react-native-webgpu \
+  react-native-worklets three react-native-vision-camera react-native-vision-camera-worklets
 cd ios && pod install
 ```
+
+The renderer runs on a worklet runtime: enable worklets **Bundle Mode** with import forwarding for
+this package (`babel.config.js`), and its Metro config (`getBundleModeMetroConfig`):
+
+```js
+["react-native-worklets/plugin", {
+  bundleMode: true,
+  importForwarding: { relativePaths: ["react-native-nitro-vto/src"] },
+}]
+```
+
+Metro must resolve `three` to its WebGPU build (`three/webgpu`); see `example/metro.config.js`.
 
 ## Usage
 
 ```tsx
-import { NitroVtoView } from "@alaneu/react-native-nitro-vto";
-import { callback } from "react-native-nitro-modules";
-import { useEffect, useState } from "react";
-import { View } from "react-native";
+import { VtoView, type VtoViewMethods } from "@alaneu/react-native-nitro-vto";
 
-function App() {
-  const [hasPermission, setHasPermission] = useState(false);
-
-  useEffect(() => {
-    // Request camera permission with your library of choice
-    // (PermissionsAndroid on Android, AVCaptureDevice on iOS, or expo-camera).
-    // Set `hasPermission` once granted.
-  }, []);
-
-  if (!hasPermission) return null;
-
+function TryOn() {
+  const vto = useRef<VtoViewMethods>(null);
   return (
-    <View style={{ flex: 1 }}>
-      <NitroVtoView
-        style={{ flex: 1 }}
-        modelUrl="https://example.com/glasses.glb"
-        isActive={true}
-        forwardOffset={0.005}
-        onModelLoaded={callback((url) => console.log("loaded", url))}
-        onFaceTracked={callback(() => console.log("face tracked"))}
-        onGlassesDisplayed={callback((url) => console.log("displayed", url))}
-      />
-    </View>
+    <VtoView
+      ref={vto}
+      style={{ flex: 1 }}
+      modelUrl="https://static.alan.com/shop/vto/878082.glb"
+      onGlassesDisplayed={(url) => console.log("displayed", url)}
+      onArUnavailable={(reason) => console.log("no ARKit / ARCore:", reason)}
+    />
   );
 }
 ```
 
-> **Callbacks must be wrapped with `callback()`** from `react-native-nitro-modules`. This is a Nitro renderer requirement.
-
-To switch glasses, update the `modelUrl` prop — setting it to a new URL swaps the model.
-
-Methods via `hybridRef`:
-
-```tsx
-import { useRef } from "react";
-import type { HybridRef } from "react-native-nitro-modules";
-import {
-  NitroVtoView,
-  type NitroVtoViewProps,
-  type NitroVtoViewMethods,
-} from "@alaneu/react-native-nitro-vto";
-
-type VtoRef = HybridRef<NitroVtoViewProps, NitroVtoViewMethods>;
-
-const vtoRef = useRef<VtoRef>(null);
-
-vtoRef.current?.hideGlasses();
-vtoRef.current?.showGlasses();
-
-// Attach via the `hybridRef` prop on <NitroVtoView ... />:
-// hybridRef={(ref) => { vtoRef.current = ref; }}
-```
+Camera permission must be granted before mounting.
 
 ## Props
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `modelUrl` | `string` | — | URL to the GLB model (meters, real-world size) |
-| `isActive` | `boolean` | — | Whether the AR session is running |
-| `forwardOffset` | `number` | `0.005` | Forward offset (meters) for fine-tuning glasses position |
-| `debug` | `boolean` | `false` | Debug visualization (red=face mesh, green/blue=planes) |
-| `mode` | `"ar" \| "preview"` | `"ar"` | `"preview"` drops the camera and the AR session and shows the model on a flat background, with drag-to-orbit and pinch-to-zoom. Needs no camera permission. Also entered automatically where face tracking is unavailable. |
-| `previewBackgroundColor` | `string` | near-black | Background behind the glasses in preview mode: `#RGB`, `#RRGGBB` or `#RRGGBBAA` (alpha ignored). Ignored in AR mode. |
-| `onModelLoaded` | `(url: string) => void` | — | Fires once per model load (wrap with `callback()`) |
-| `onFaceTracked` | `() => void` | — | Fires on first face-tracked frame per session (wrap with `callback()`) |
-| `onArUnavailable` | `(reason: ArUnavailableReason) => void` | — | Fires once when the view falls back to preview because AR can't run: `device-not-capable`, `arcore-not-installed`, `arcore-outdated`, `arcore-unavailable`, `face-tracking-unsupported` (wrap with `callback()`) |
-| `onGlassesDisplayed` | `(url: string) => void` | — | Fires once glasses are rendered on the tracked face — or, in preview mode, on the first rendered frame (wrap with `callback()`) |
-| `style` | `ViewStyle` | — | Standard React Native view styles |
+| `modelUrl` | `string` | — | GLB URL (metres, real-world size; ADR 0006 node names) |
+| `isActive` | `boolean` | `true` | Whether tracking + rendering run |
+| `forwardOffset` | `number` | `0.005` | Metres along the face's +Z between the nose bridge and the frame |
+| `debug` | `boolean` | `false` | Shows the face occluder as a wireframe |
+| `backend` | `"auto" \| "arkit" \| "arcore" \| "mediapipe"` | `"auto"` | `auto`: ARKit / ARCore when available, else (Android) MediaPipe |
+| `mediapipeModelUrl` | `string` | static.alan.com `face_landmarker.task` | Fallback model, downloaded once and cached |
+| `mediapipeModelSha256` | `string` | its hash | Integrity check of the download (empty to skip) |
+| `onModelLoaded` | `(url: string) => void` | — | A model finished loading |
+| `onFaceTracked` | `() => void` | — | First tracked face of the session |
+| `onGlassesDisplayed` | `(url: string) => void` | — | The current model is first shown on a tracked face |
+| `onArUnavailable` | `(reason: ArUnavailableReason) => void` | — | ARKit / ARCore can't run (`device-not-capable`, `arcore-not-installed`, `arcore-outdated`, `arcore-unavailable`, `face-tracking-unsupported`); Android then falls back to MediaPipe |
+| `onError` | `(message: string) => void` | — | Loading / rendering errors |
+| `onStats` | `(stats: string) => void` | — | Drawn fps and tracker status, about every 2 s |
+
+Web only: `webModelBaseUrl` (MediaPipe ONNX graphs, HF repo layout), `transformersUrl`
+(transformers.js ES module), `webVideoUrl` (test source instead of the webcam).
 
 ## Methods
 
 | Method | Description |
 | --- | --- |
-| `hideGlasses()` | Hide the glasses + face occlusion meshes. Sticky across frames. AR session and face tracking state are untouched. |
-| `showGlasses()` | Show them again after `hideGlasses()`. No-op if they weren't hidden. |
+| `hideGlasses()` | Hides the glasses; tracking continues |
+| `showGlasses()` | Shows them again |
 
 ## License
 

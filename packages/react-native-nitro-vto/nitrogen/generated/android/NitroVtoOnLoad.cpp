@@ -18,11 +18,6 @@
 #include "JHybridArFaceFrameSpec.hpp"
 #include "JHybridArFaceSessionSpec.hpp"
 #include "JHybridFaceLandmarkerSpec.hpp"
-#include "JHybridNitroVtoViewSpec.hpp"
-#include "JFunc_void_std__string.hpp"
-#include "JFunc_void.hpp"
-#include "JFunc_void_ArUnavailableReason.hpp"
-#include "views/JHybridNitroVtoViewStateUpdater.hpp"
 #include <NitroModules/DefaultConstructableObject.hpp>
 
 namespace margelo::nitro::nitrovto {
@@ -33,14 +28,6 @@ int initialize(JavaVM* vm) {
   });
 }
 
-struct JHybridNitroVtoViewSpecImpl: public jni::JavaClass<JHybridNitroVtoViewSpecImpl, JHybridNitroVtoViewSpec::JavaPart> {
-  static constexpr auto kJavaDescriptor = "Lcom/margelo/nitro/nitrovto/HybridNitroVtoView;";
-  static std::shared_ptr<JHybridNitroVtoViewSpec> create() {
-    static const auto constructorFn = javaClassStatic()->getConstructor<JHybridNitroVtoViewSpecImpl::javaobject()>();
-    jni::local_ref<JHybridNitroVtoViewSpec::JavaPart> javaPart = javaClassStatic()->newObject(constructorFn);
-    return javaPart->getJHybridNitroVtoViewSpec();
-  }
-};
 struct JHybridArFaceSessionSpecImpl: public jni::JavaClass<JHybridArFaceSessionSpecImpl, JHybridArFaceSessionSpec::JavaPart> {
   static constexpr auto kJavaDescriptor = "Lcom/margelo/nitro/nitrovto/HybridArFaceSession;";
   static std::shared_ptr<JHybridArFaceSessionSpec> create() {
@@ -66,19 +53,8 @@ void registerAllNatives() {
   margelo::nitro::nitrovto::JHybridArFaceFrameSpec::CxxPart::registerNatives();
   margelo::nitro::nitrovto::JHybridArFaceSessionSpec::CxxPart::registerNatives();
   margelo::nitro::nitrovto::JHybridFaceLandmarkerSpec::CxxPart::registerNatives();
-  margelo::nitro::nitrovto::JHybridNitroVtoViewSpec::CxxPart::registerNatives();
-  margelo::nitro::nitrovto::JFunc_void_std__string_cxx::registerNatives();
-  margelo::nitro::nitrovto::JFunc_void_cxx::registerNatives();
-  margelo::nitro::nitrovto::JFunc_void_ArUnavailableReason_cxx::registerNatives();
-  margelo::nitro::nitrovto::views::JHybridNitroVtoViewStateUpdater::registerNatives();
 
   // Register Nitro Hybrid Objects
-  HybridObjectRegistry::registerHybridObjectConstructor(
-    "NitroVtoView",
-    []() -> std::shared_ptr<HybridObject> {
-      return JHybridNitroVtoViewSpecImpl::create();
-    }
-  );
   HybridObjectRegistry::registerHybridObjectConstructor(
     "ArFaceSession",
     []() -> std::shared_ptr<HybridObject> {

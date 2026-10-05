@@ -12,18 +12,6 @@ import NitroModules
 public final class NitroVtoAutolinking {
   public typealias bridge = margelo.nitro.nitrovto.bridge.swift
 
-  public static func createNitroVtoView() -> bridge.std__shared_ptr_HybridNitroVtoViewSpec_ {
-    let hybridObject = HybridNitroVtoView()
-    return { () -> bridge.std__shared_ptr_HybridNitroVtoViewSpec_ in
-      let __cxxWrapped = hybridObject.getCxxWrapper()
-      return __cxxWrapped.getCxxPart()
-    }()
-  }
-  
-  public static func isNitroVtoViewRecyclable() -> Bool {
-    return HybridNitroVtoView.self is any RecyclableView.Type
-  }
-  
   public static func createArFaceSession() -> bridge.std__shared_ptr_HybridArFaceSessionSpec_ {
     let hybridObject = HybridArFaceSession()
     return { () -> bridge.std__shared_ptr_HybridArFaceSessionSpec_ in

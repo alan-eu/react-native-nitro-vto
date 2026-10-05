@@ -8,8 +8,6 @@
 #pragma once
 
 // Forward declarations of C++ defined types
-// Forward declaration of `ArUnavailableReason` to properly resolve imports.
-namespace margelo::nitro::nitrovto { enum class ArUnavailableReason; }
 // Forward declaration of `ArrayBufferHolder` to properly resolve imports.
 namespace NitroModules { class ArrayBufferHolder; }
 // Forward declaration of `FaceLandmarks` to properly resolve imports.
@@ -22,8 +20,6 @@ namespace margelo::nitro::nitrovto { class HybridArFaceSessionSpec; }
 namespace margelo::nitro::nitrovto { class HybridFaceLandmarkerSpec; }
 // Forward declaration of `HybridFrameSpec` to properly resolve imports.
 namespace margelo::nitro::camera { class HybridFrameSpec; }
-// Forward declaration of `HybridNitroVtoViewSpec` to properly resolve imports.
-namespace margelo::nitro::nitrovto { class HybridNitroVtoViewSpec; }
 
 // Forward declarations of Swift defined types
 // Forward declaration of `HybridArFaceFrameSpec_cxx` to properly resolve imports.
@@ -34,16 +30,12 @@ namespace NitroVto { class HybridArFaceSessionSpec_cxx; }
 namespace NitroVto { class HybridFaceLandmarkerSpec_cxx; }
 // Forward declaration of `HybridFrameSpec_cxx` to properly resolve imports.
 namespace VisionCamera { class HybridFrameSpec_cxx; }
-// Forward declaration of `HybridNitroVtoViewSpec_cxx` to properly resolve imports.
-namespace NitroVto { class HybridNitroVtoViewSpec_cxx; }
 
 // Include C++ defined types
-#include "ArUnavailableReason.hpp"
 #include "FaceLandmarks.hpp"
 #include "HybridArFaceFrameSpec.hpp"
 #include "HybridArFaceSessionSpec.hpp"
 #include "HybridFaceLandmarkerSpec.hpp"
-#include "HybridNitroVtoViewSpec.hpp"
 #include <NitroModules/ArrayBuffer.hpp>
 #include <NitroModules/ArrayBufferHolder.hpp>
 #include <NitroModules/Promise.hpp>
@@ -261,151 +253,5 @@ namespace margelo::nitro::nitrovto::bridge::swift {
   inline Result_std__optional_FaceLandmarks__ create_Result_std__optional_FaceLandmarks__(const std::exception_ptr& error) noexcept {
     return Result<std::optional<FaceLandmarks>>::withError(error);
   }
-  
-  // pragma MARK: std::optional<std::function<void(const std::string& /* modelUrl */)>>
-  /**
-   * Specialized version of `std::optional<std::function<void(const std::string& / * modelUrl * /)>>`.
-   */
-  using std__optional_std__function_void_const_std__string_____modelUrl______ = std::optional<std::function<void(const std::string& /* modelUrl */)>>;
-  inline std::optional<std::function<void(const std::string& /* modelUrl */)>> create_std__optional_std__function_void_const_std__string_____modelUrl______(const std::function<void(const std::string& /* modelUrl */)>& value) noexcept {
-    return std::optional<std::function<void(const std::string& /* modelUrl */)>>(value);
-  }
-  inline bool has_value_std__optional_std__function_void_const_std__string_____modelUrl______(const std::optional<std::function<void(const std::string& /* modelUrl */)>>& optional) noexcept {
-    return optional.has_value();
-  }
-  inline std::function<void(const std::string& /* modelUrl */)> get_std__optional_std__function_void_const_std__string_____modelUrl______(const std::optional<std::function<void(const std::string& /* modelUrl */)>>& optional) noexcept {
-    return optional.value();
-  }
-  
-  // pragma MARK: std::function<void()>
-  /**
-   * Specialized version of `std::function<void()>`.
-   */
-  using Func_void = std::function<void()>;
-  /**
-   * Wrapper class for a `std::function<void()>`, this can be used from Swift.
-   */
-  class Func_void_Wrapper final {
-  public:
-    explicit Func_void_Wrapper(std::function<void()>&& func): _function(std::make_unique<std::function<void()>>(std::move(func))) {}
-    inline void call() const noexcept {
-      _function->operator()();
-    }
-  private:
-    std::unique_ptr<std::function<void()>> _function;
-  } SWIFT_NONCOPYABLE;
-  Func_void create_Func_void(void* NON_NULL swiftClosureWrapper) noexcept;
-  inline Func_void_Wrapper wrap_Func_void(Func_void value) noexcept {
-    return Func_void_Wrapper(std::move(value));
-  }
-  
-  // pragma MARK: std::optional<std::function<void()>>
-  /**
-   * Specialized version of `std::optional<std::function<void()>>`.
-   */
-  using std__optional_std__function_void____ = std::optional<std::function<void()>>;
-  inline std::optional<std::function<void()>> create_std__optional_std__function_void____(const std::function<void()>& value) noexcept {
-    return std::optional<std::function<void()>>(value);
-  }
-  inline bool has_value_std__optional_std__function_void____(const std::optional<std::function<void()>>& optional) noexcept {
-    return optional.has_value();
-  }
-  inline std::function<void()> get_std__optional_std__function_void____(const std::optional<std::function<void()>>& optional) noexcept {
-    return optional.value();
-  }
-  
-  // pragma MARK: std::function<void(ArUnavailableReason /* reason */)>
-  /**
-   * Specialized version of `std::function<void(ArUnavailableReason)>`.
-   */
-  using Func_void_ArUnavailableReason = std::function<void(ArUnavailableReason /* reason */)>;
-  /**
-   * Wrapper class for a `std::function<void(ArUnavailableReason / * reason * /)>`, this can be used from Swift.
-   */
-  class Func_void_ArUnavailableReason_Wrapper final {
-  public:
-    explicit Func_void_ArUnavailableReason_Wrapper(std::function<void(ArUnavailableReason /* reason */)>&& func): _function(std::make_unique<std::function<void(ArUnavailableReason /* reason */)>>(std::move(func))) {}
-    inline void call(int reason) const noexcept {
-      _function->operator()(static_cast<ArUnavailableReason>(reason));
-    }
-  private:
-    std::unique_ptr<std::function<void(ArUnavailableReason /* reason */)>> _function;
-  } SWIFT_NONCOPYABLE;
-  Func_void_ArUnavailableReason create_Func_void_ArUnavailableReason(void* NON_NULL swiftClosureWrapper) noexcept;
-  inline Func_void_ArUnavailableReason_Wrapper wrap_Func_void_ArUnavailableReason(Func_void_ArUnavailableReason value) noexcept {
-    return Func_void_ArUnavailableReason_Wrapper(std::move(value));
-  }
-  
-  // pragma MARK: std::optional<std::function<void(ArUnavailableReason /* reason */)>>
-  /**
-   * Specialized version of `std::optional<std::function<void(ArUnavailableReason / * reason * /)>>`.
-   */
-  using std__optional_std__function_void_ArUnavailableReason____reason______ = std::optional<std::function<void(ArUnavailableReason /* reason */)>>;
-  inline std::optional<std::function<void(ArUnavailableReason /* reason */)>> create_std__optional_std__function_void_ArUnavailableReason____reason______(const std::function<void(ArUnavailableReason /* reason */)>& value) noexcept {
-    return std::optional<std::function<void(ArUnavailableReason /* reason */)>>(value);
-  }
-  inline bool has_value_std__optional_std__function_void_ArUnavailableReason____reason______(const std::optional<std::function<void(ArUnavailableReason /* reason */)>>& optional) noexcept {
-    return optional.has_value();
-  }
-  inline std::function<void(ArUnavailableReason /* reason */)> get_std__optional_std__function_void_ArUnavailableReason____reason______(const std::optional<std::function<void(ArUnavailableReason /* reason */)>>& optional) noexcept {
-    return optional.value();
-  }
-  
-  // pragma MARK: std::optional<double>
-  /**
-   * Specialized version of `std::optional<double>`.
-   */
-  using std__optional_double_ = std::optional<double>;
-  inline std::optional<double> create_std__optional_double_(const double& value) noexcept {
-    return std::optional<double>(value);
-  }
-  inline bool has_value_std__optional_double_(const std::optional<double>& optional) noexcept {
-    return optional.has_value();
-  }
-  inline double get_std__optional_double_(const std::optional<double>& optional) noexcept {
-    return optional.value();
-  }
-  
-  // pragma MARK: std::optional<bool>
-  /**
-   * Specialized version of `std::optional<bool>`.
-   */
-  using std__optional_bool_ = std::optional<bool>;
-  inline std::optional<bool> create_std__optional_bool_(const bool& value) noexcept {
-    return std::optional<bool>(value);
-  }
-  inline bool has_value_std__optional_bool_(const std::optional<bool>& optional) noexcept {
-    return optional.has_value();
-  }
-  inline bool get_std__optional_bool_(const std::optional<bool>& optional) noexcept {
-    return optional.value();
-  }
-  
-  // pragma MARK: std::optional<std::string>
-  /**
-   * Specialized version of `std::optional<std::string>`.
-   */
-  using std__optional_std__string_ = std::optional<std::string>;
-  inline std::optional<std::string> create_std__optional_std__string_(const std::string& value) noexcept {
-    return std::optional<std::string>(value);
-  }
-  inline bool has_value_std__optional_std__string_(const std::optional<std::string>& optional) noexcept {
-    return optional.has_value();
-  }
-  inline std::string get_std__optional_std__string_(const std::optional<std::string>& optional) noexcept {
-    return optional.value();
-  }
-  
-  // pragma MARK: std::shared_ptr<HybridNitroVtoViewSpec>
-  /**
-   * Specialized version of `std::shared_ptr<HybridNitroVtoViewSpec>`.
-   */
-  using std__shared_ptr_HybridNitroVtoViewSpec_ = std::shared_ptr<HybridNitroVtoViewSpec>;
-  std::shared_ptr<HybridNitroVtoViewSpec> create_std__shared_ptr_HybridNitroVtoViewSpec_(void* NON_NULL swiftUnsafePointer) noexcept;
-  void* NON_NULL get_std__shared_ptr_HybridNitroVtoViewSpec_(std__shared_ptr_HybridNitroVtoViewSpec_ cppType);
-  
-  // pragma MARK: std::weak_ptr<HybridNitroVtoViewSpec>
-  using std__weak_ptr_HybridNitroVtoViewSpec_ = std::weak_ptr<HybridNitroVtoViewSpec>;
-  inline std__weak_ptr_HybridNitroVtoViewSpec_ weakify_std__shared_ptr_HybridNitroVtoViewSpec_(const std::shared_ptr<HybridNitroVtoViewSpec>& strong) noexcept { return strong; }
 
 } // namespace margelo::nitro::nitrovto::bridge::swift

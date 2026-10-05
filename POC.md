@@ -66,7 +66,7 @@ model URLs.
        with them, fine without), and iOS doesn't need a fallback — iOS 17 (react-native-webgpu's
        minimum) only runs on A12+ iPhones, which all support ARKit face tracking. On iOS the
        `FaceLandmarker` is a stub and `VtoView` reports `onArUnavailable` (e.g. old iPads).
-6. [ ] Remove Filament code from the branch; ADR for the new architecture.
+6. [x] Remove Filament code from the branch; [ADR 0023](./adrs/0023-unified-threejs-renderer-pluggable-tracking.md).
 
 PoC shortcut: `noUncheckedIndexedAccess` is off in the package tsconfig (the ported numerical code
 indexes typed arrays everywhere).

@@ -13,10 +13,6 @@
     "androidCxxLibName": "NitroVto"
   },
   "autolinking": {
-    "NitroVtoView": {
-      "kotlin": "HybridNitroVtoView",
-      "swift": "HybridNitroVtoView"
-    },
     "ArFaceSession": {
       "kotlin": "HybridArFaceSession",
       "swift": "HybridArFaceSession"

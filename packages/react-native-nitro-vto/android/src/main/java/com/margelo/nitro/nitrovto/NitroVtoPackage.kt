@@ -5,11 +5,10 @@ import com.facebook.react.bridge.NativeModule
 import com.facebook.react.bridge.ReactApplicationContext
 import com.facebook.react.module.model.ReactModuleInfoProvider
 import com.facebook.react.uimanager.ViewManager
-import com.margelo.nitro.nitrovto.views.HybridNitroVtoViewManager
 
 /**
  * React Native Package for NitroVto library.
- * Registers the HybridNitroVtoViewManager with React Native.
+ * Loads the native library (Nitro hybrid objects; no React views).
  */
 class NitroVtoPackage : BaseReactPackage() {
 
@@ -21,13 +20,7 @@ class NitroVtoPackage : BaseReactPackage() {
     override fun getReactModuleInfoProvider(): ReactModuleInfoProvider =
         ReactModuleInfoProvider { HashMap() }
 
-    override fun createViewManagers(
-        reactContext: ReactApplicationContext
-    ): List<ViewManager<*, *>> {
-        val viewManagers = ArrayList<ViewManager<*, *>>()
-        viewManagers.add(HybridNitroVtoViewManager())
-        return viewManagers
-    }
+    override fun createViewManagers(reactContext: ReactApplicationContext): List<ViewManager<*, *>> = emptyList()
 
     companion object {
         init {

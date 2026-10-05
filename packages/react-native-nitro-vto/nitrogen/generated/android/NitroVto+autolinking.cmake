@@ -36,14 +36,10 @@ target_sources(
   ../nitrogen/generated/shared/c++/HybridArFaceFrameSpec.cpp
   ../nitrogen/generated/shared/c++/HybridArFaceSessionSpec.cpp
   ../nitrogen/generated/shared/c++/HybridFaceLandmarkerSpec.cpp
-  ../nitrogen/generated/shared/c++/HybridNitroVtoViewSpec.cpp
-  ../nitrogen/generated/shared/c++/views/HybridNitroVtoViewComponent.cpp
   # Android-specific Nitrogen C++ sources
   ../nitrogen/generated/android/c++/JHybridArFaceFrameSpec.cpp
   ../nitrogen/generated/android/c++/JHybridArFaceSessionSpec.cpp
   ../nitrogen/generated/android/c++/JHybridFaceLandmarkerSpec.cpp
-  ../nitrogen/generated/android/c++/JHybridNitroVtoViewSpec.cpp
-  ../nitrogen/generated/android/c++/views/JHybridNitroVtoViewStateUpdater.cpp
 )
 
 # From node_modules/react-native/ReactAndroid/cmake-utils/folly-flags.cmake

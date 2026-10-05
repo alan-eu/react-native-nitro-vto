@@ -4,7 +4,7 @@ import { NitroModules, type BoxedHybridObject } from "react-native-nitro-modules
 import { Canvas, installWebGPU, useCanvasRef } from "react-native-webgpu";
 import { createSynchronizable, createWorkletRuntime, scheduleOnRuntime, type WorkletRuntime } from "react-native-worklets";
 import type { Frame } from "react-native-vision-camera";
-import type { ArUnavailableReason } from "./specs/NitroVtoView.nitro";
+import type { ArUnavailableReason } from "./types";
 import type { ArFaceSession } from "./specs/ArFaceSession.nitro";
 import type { FaceLandmarker } from "./specs/FaceLandmarker.nitro";
 import {
