@@ -289,8 +289,8 @@ class DebugRenderer(private val context: Context) {
 
         // Mirror X to match the glasses + occluder transforms (see
         // GlassesRenderer.updateTransform / FaceOcclusionRenderer.update).
-        // Required because VTORenderer uses setProjection(fov, aspect, …),
-        // which can't express ARCore's front-camera m[0] < 0 mirror.
+        // Required because VTORenderer leaves ARCore's front-camera mirror
+        // (m[0] < 0) out of the projection.
         tempMatrix16[0] = -tempMatrix16[0]
         tempMatrix16[4] = -tempMatrix16[4]
         tempMatrix16[8] = -tempMatrix16[8]
