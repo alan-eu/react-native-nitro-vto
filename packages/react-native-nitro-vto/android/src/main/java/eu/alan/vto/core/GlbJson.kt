@@ -88,6 +88,14 @@ class GlbJson(val glb: ByteBuffer) {
     fun number(range: IntRange?, fallback: Double): Double =
         if (range == null) fallback else text(range).toDoubleOrNull() ?: 0.0
 
+    /** Writes the numbers of an array over the first components of [out]. */
+    fun numbers(array: IntRange?, out: FloatArray) {
+        val items = array?.let { children(it) } ?: return
+        for (i in 0 until minOf(out.size, items.size)) {
+            out[i] = number(items[i], out[i].toDouble()).toFloat()
+        }
+    }
+
     /** [range] as a string without its quotes, empty when there is none. */
     fun string(range: IntRange?): String =
         if (range == null || range.count() < 2) ""

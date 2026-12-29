@@ -1,20 +1,9 @@
 #import "GlbTintedLenses.h"
 #import "GlbJson.h"
 
-#include <algorithm>
-
 using Range = GlbJson::Range;
 
 namespace {
-
-// Writes the numbers of a JSON array over the first components of `out`.
-void readNumbers(const GlbJson &json, Range array, float *out, size_t count) {
-    if (array.empty()) return;
-    const std::vector<Range> items = json.children(array);
-    for (size_t i = 0; i < std::min(count, items.size()); i++) {
-        out[i] = (float)json.number(items[i], out[i]);
-    }
-}
 
 // Image of a material's reference to a texture, nil when there is none.
 NSData *readImage(const GlbJson &json, Range reference) {
@@ -74,7 +63,7 @@ NSData *readImage(const GlbJson &json, Range reference) {
 
     const Range pbr = json.member(material, "pbrMetallicRoughness");
     float baseColor[4] = {1.0f, 1.0f, 1.0f, 1.0f};
-    readNumbers(json, json.member(pbr, "baseColorFactor"), baseColor, 4);
+    json.numbers(json.member(pbr, "baseColorFactor"), baseColor, 4);
     if (baseColor[3] < 0.99f) return NO;
     lens.tint = {baseColor[0], baseColor[1], baseColor[2]};
 
@@ -85,7 +74,7 @@ NSData *readImage(const GlbJson &json, Range reference) {
 
     const Range specular = json.member(extensions, "KHR_materials_specular");
     lens.specularFactor = (float)json.number(json.member(specular, "specularFactor"), 1.0);
-    readNumbers(json, json.member(specular, "specularColorFactor"), &lens.specularColor[0], 3);
+    json.numbers(json.member(specular, "specularColorFactor"), &lens.specularColor[0], 3);
     lens.specularColorImage = readImage(json, json.member(specular, "specularColorTexture"));
     return YES;
 }

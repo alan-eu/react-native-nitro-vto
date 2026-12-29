@@ -41,6 +41,9 @@ public:
     /// `range` as a number, or `fallback` when it is empty.
     double number(Range range, double fallback) const;
 
+    /// Writes the numbers of an array over the first components of `out`.
+    void numbers(Range array, float *out, size_t count) const;
+
     /// `range` as a string without its quotes, empty when `range` is empty.
     std::string string(Range range) const;
 

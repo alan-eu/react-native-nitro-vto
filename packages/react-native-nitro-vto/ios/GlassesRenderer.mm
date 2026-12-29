@@ -1,4 +1,5 @@
 #import "GlassesRenderer.h"
+#import "GlbRefractionBlur.h"
 #import "GlbSolidParts.h"
 #import "GlbTexturePruner.h"
 #import "GlbTintedLenses.h"
@@ -200,6 +201,7 @@ static filament::math::float3 templeTipRootLocal(filament::TransformManager &tm,
             modelData = [GlbTexturePruner pruneUnusedTextures:modelData];
             solidParts = [[GlbSolidParts alloc] initWithGlb:modelData];
             tintedLenses = [[GlbTintedLenses alloc] initWithGlb:solidParts.glb];
+            modelData = [GlbRefractionBlur matchSkinDistance:tintedLenses.glb];
         }
 
         dispatch_async(dispatch_get_main_queue(), ^{
@@ -213,7 +215,7 @@ static filament::math::float3 templeTipRootLocal(filament::TransformManager &tm,
                 return;
             }
 
-            [strongSelf loadModelWithSolidParts:solidParts tintedLenses:tintedLenses url:url];
+            [strongSelf loadModelFromData:modelData solidParts:solidParts tintedLenses:tintedLenses url:url];
 
             if (strongSelf.onModelLoaded) {
                 strongSelf.onModelLoaded(url);
@@ -222,12 +224,12 @@ static filament::math::float3 templeTipRootLocal(filament::TransformManager &tm,
     });
 }
 
-- (void)loadModelWithSolidParts:(GlbSolidParts *)solidParts
-                   tintedLenses:(GlbTintedLenses *)tintedLenses
-                            url:(NSString *)url {
+- (void)loadModelFromData:(NSData *)data
+               solidParts:(GlbSolidParts *)solidParts
+             tintedLenses:(GlbTintedLenses *)tintedLenses
+                      url:(NSString *)url {
     if (!_assetLoader || !_resourceLoader || !_scene) return;
 
-    NSData *data = tintedLenses.glb;
     FilamentAsset *asset = _assetLoader->createAsset((const uint8_t *)data.bytes, (uint32_t)data.length);
     if (!asset) {
         NSLog(@"%@: Failed to create glasses asset", TAG);

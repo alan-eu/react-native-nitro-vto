@@ -65,12 +65,12 @@ class GlbTintedLenses(source: ByteBuffer) {
 
         val pbr = json.member(material, "pbrMetallicRoughness")
         val baseColor = floatArrayOf(1f, 1f, 1f, 1f)
-        readNumbers(json, json.member(pbr, "baseColorFactor"), baseColor)
+        json.numbers(json.member(pbr, "baseColorFactor"), baseColor)
         if (baseColor[3] < 0.99f) return null
 
         val specular = json.member(extensions, "KHR_materials_specular")
         val specularColor = floatArrayOf(1f, 1f, 1f)
-        readNumbers(json, json.member(specular, "specularColorFactor"), specularColor)
+        json.numbers(json.member(specular, "specularColorFactor"), specularColor)
 
         return TintedLens(
             tint = baseColor.copyOf(3),
@@ -82,14 +82,6 @@ class GlbTintedLenses(source: ByteBuffer) {
             specularColor = specularColor,
             specularColorImage = readImage(json, json.member(specular, "specularColorTexture")),
         )
-    }
-
-    /** Writes the numbers of a JSON array over the first components of [out]. */
-    private fun readNumbers(json: GlbJson, array: IntRange?, out: FloatArray) {
-        val items = array?.let { json.children(it) } ?: return
-        for (i in 0 until minOf(out.size, items.size)) {
-            out[i] = json.number(items[i], 0.0).toFloat()
-        }
     }
 
     /** Image of a material's [reference] to a texture, null when there is none. */
