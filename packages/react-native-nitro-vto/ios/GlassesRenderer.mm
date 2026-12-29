@@ -1,12 +1,16 @@
 #import "GlassesRenderer.h"
+#import "EnvironmentLightingRenderer.h"
 #import "GlbRefractionBlur.h"
 #import "GlbSolidParts.h"
 #import "GlbTexturePruner.h"
 #import "GlbTintedLenses.h"
+#import "GlbTranslucentParts.h"
 #import "LoaderUtils.h"
 #import "MatrixUtils.h"
+#import "ModelTextures.h"
 #import "OcclusionConstants.h"
 #import "TintedLensRenderer.h"
+#import "TranslucentPartRenderer.h"
 
 #include <filament/Engine.h>
 #include <filament/Scene.h>
@@ -76,7 +80,9 @@ static filament::math::float3 templeTipRootLocal(filament::TransformManager &tm,
 @property (nonatomic, assign) FilamentAsset *glassesAsset;
 @property (nonatomic, assign) MaterialProvider *materialProvider;
 @property (nonatomic, assign) TextureProvider *textureProvider;
+@property (nonatomic, strong) ModelTextures *modelTextures;
 @property (nonatomic, strong) TintedLensRenderer *tintedLensRenderer;
+@property (nonatomic, strong) TranslucentPartRenderer *translucentPartRenderer;
 
 // Thread management
 @property (nonatomic, strong) dispatch_queue_t loadQueue;
@@ -150,6 +156,8 @@ static filament::math::float3 templeTipRootLocal(filament::TransformManager &tm,
 
 - (void)setupWithEngine:(Engine *)engine
                   scene:(Scene *)scene
+                 camera:(CameraTextureRenderer *)camera
+            environment:(EnvironmentLightingRenderer *)environment
                modelUrl:(NSString *)modelUrl {
     _engine = engine;
     _scene = scene;
@@ -169,11 +177,20 @@ static filament::math::float3 templeTipRootLocal(filament::TransformManager &tm,
     _resourceLoader->addTextureProvider("image/png", _textureProvider);
     _resourceLoader->addTextureProvider("image/jpeg", _textureProvider);
 
+    _modelTextures = [[ModelTextures alloc] initWithEngine:engine textureProvider:_textureProvider];
     _tintedLensRenderer = [[TintedLensRenderer alloc]
             initWithEngine:engine
-           textureProvider:_textureProvider
+                  textures:_modelTextures
               tintMaterial:[LoaderUtils loadAssetNamed:@"materials/lens_tint.filamat"]
         reflectionMaterial:[LoaderUtils loadAssetNamed:@"materials/lens_reflection.filamat"]];
+    if (environment.reflections) {
+        _translucentPartRenderer = [[TranslucentPartRenderer alloc]
+                initWithEngine:engine
+                      material:[LoaderUtils loadAssetNamed:@"materials/translucent_part.filamat"]
+                      textures:_modelTextures
+                        camera:camera
+                   environment:environment.reflections];
+    }
 
     // Load model
     [self loadModelFromUrl:modelUrl];
@@ -197,11 +214,13 @@ static filament::math::float3 templeTipRootLocal(filament::TransformManager &tm,
         NSData *modelData = [LoaderUtils loadFromUrl:url error:&error];
         GlbSolidParts *solidParts = nil;
         GlbTintedLenses *tintedLenses = nil;
+        GlbTranslucentParts *translucentParts = nil;
         if (modelData) {
             modelData = [GlbTexturePruner pruneUnusedTextures:modelData];
             solidParts = [[GlbSolidParts alloc] initWithGlb:modelData];
             tintedLenses = [[GlbTintedLenses alloc] initWithGlb:solidParts.glb];
             modelData = [GlbRefractionBlur matchSkinDistance:tintedLenses.glb];
+            translucentParts = [[GlbTranslucentParts alloc] initWithGlb:modelData];
         }
 
         dispatch_async(dispatch_get_main_queue(), ^{
@@ -215,7 +234,11 @@ static filament::math::float3 templeTipRootLocal(filament::TransformManager &tm,
                 return;
             }
 
-            [strongSelf loadModelFromData:modelData solidParts:solidParts tintedLenses:tintedLenses url:url];
+            [strongSelf loadModelFromData:modelData
+                               solidParts:solidParts
+                             tintedLenses:tintedLenses
+                         translucentParts:translucentParts
+                                      url:url];
 
             if (strongSelf.onModelLoaded) {
                 strongSelf.onModelLoaded(url);
@@ -227,6 +250,7 @@ static filament::math::float3 templeTipRootLocal(filament::TransformManager &tm,
 - (void)loadModelFromData:(NSData *)data
                solidParts:(GlbSolidParts *)solidParts
              tintedLenses:(GlbTintedLenses *)tintedLenses
+         translucentParts:(GlbTranslucentParts *)translucentParts
                       url:(NSString *)url {
     if (!_assetLoader || !_resourceLoader || !_scene) return;
 
@@ -262,6 +286,8 @@ static filament::math::float3 templeTipRootLocal(filament::TransformManager &tm,
     [solidParts restoreDroppedSettingsInAsset:_glassesAsset];
     [self configureLensMaterial];
     [_tintedLensRenderer attachLenses:tintedLenses toAsset:_glassesAsset];
+    [_translucentPartRenderer attachParts:translucentParts toAsset:_glassesAsset];
+    [_modelTextures upload];
     [self cacheLensVerticalOffset];
     [self hide];
 }
@@ -283,6 +309,8 @@ static filament::math::float3 templeTipRootLocal(filament::TransformManager &tm,
     _assetLoader->destroyAsset(_glassesAsset);
     _glassesAsset = nullptr;
     [_tintedLensRenderer detach];
+    [_translucentPartRenderer detach];
+    [_modelTextures clear];
 }
 
 // Make the lens material instances double-sided. The lenses are thin single-sided
@@ -412,6 +440,15 @@ static filament::math::float3 templeTipRootLocal(filament::TransformManager &tm,
                                        rotationMatrix.columns[1].y,
                                        rotationMatrix.columns[1].z);
 
+    filament::math::mat4f headTransform;
+    for (int col = 0; col < 3; col++) {
+        for (int row = 0; row < 3; row++) {
+            headTransform[col][row] = rotationMatrix.columns[col][row];
+        }
+    }
+    headTransform[3] = {noseBridgeWorld.x, noseBridgeWorld.y, noseBridgeWorld.z, 1.0f};
+    [_translucentPartRenderer updateWithHeadTransform:headTransform];
+
     // Set world-space position with forward offset and lens-center anchoring.
     rotationMatrix.columns[3].x = noseBridgeWorld.x + forward.x * _forwardOffset - up.x * _lensVerticalOffset;
     rotationMatrix.columns[3].y = noseBridgeWorld.y + forward.y * _forwardOffset - up.y * _lensVerticalOffset;
@@ -475,6 +512,7 @@ static filament::math::float3 templeTipRootLocal(filament::TransformManager &tm,
 
     TransformManager &tm = _engine->getTransformManager();
     tm.setTransform(tm.getInstance(_glassesAsset->getRoot()), filament::math::mat4f());
+    [_translucentPartRenderer updateWithHeadTransform:filament::math::mat4f()];
 }
 
 - (BOOL)getModelBoundingSphere:(float *)center radius:(float *)radius {
@@ -585,6 +623,8 @@ static filament::math::float3 templeTipRootLocal(filament::TransformManager &tm,
 
     [self removeCurrentModel];
     [_tintedLensRenderer destroy];
+    [_translucentPartRenderer destroy];
+    [_modelTextures destroy];
 
     // ResourceLoader must be destroyed before TextureProvider
     if (_resourceLoader) {

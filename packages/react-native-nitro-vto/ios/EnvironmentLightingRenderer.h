@@ -4,6 +4,7 @@
 namespace filament {
     class Engine;
     class Scene;
+    class Texture;
 }
 
 NS_ASSUME_NONNULL_BEGIN
@@ -22,6 +23,9 @@ NS_ASSUME_NONNULL_BEGIN
 
 /// Setup environment lighting + create the directional light entity
 - (void)setupWithEngine:(filament::Engine *)engine scene:(filament::Scene *)scene;
+
+/// Cubemap that the scene reflects, null if it failed to load.
+@property (nonatomic, readonly, nullable) filament::Texture *reflections;
 
 /// Update the directional light from an ARKit light estimate. No-op if
 /// the estimate isn't an ARDirectionalLightEstimate (older iOS or

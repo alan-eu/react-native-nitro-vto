@@ -1,9 +1,12 @@
 #import <Foundation/Foundation.h>
 #import <ARKit/ARKit.h>
 
+#include <math/mat3.h>
+
 namespace filament {
     class Engine;
     class Scene;
+    class Texture;
 }
 
 NS_ASSUME_NONNULL_BEGIN
@@ -43,6 +46,12 @@ NS_ASSUME_NONNULL_BEGIN
 /// Bind the camera feed back onto the background quad after
 /// -useSolidBackgroundWithRed:green:blue:. Idempotent.
 - (void)useCameraFeed;
+
+/// The camera feed, null in preview mode and before the first AR frame.
+@property (nonatomic, readonly, nullable) filament::Texture *texture;
+
+/// Coordinates in `texture` of a position on screen, x right and y up in [0,1].
+@property (nonatomic, readonly) filament::math::mat3f textureFromScreen;
 
 /// Cleanup and destroy resources
 - (void)destroy;

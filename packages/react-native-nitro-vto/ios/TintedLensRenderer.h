@@ -1,9 +1,9 @@
 #import <Foundation/Foundation.h>
 #import "GlbTintedLenses.h"
+#import "ModelTextures.h"
 
 #include <filament/Engine.h>
 #include <gltfio/FilamentAsset.h>
-#include <gltfio/TextureProvider.h>
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -19,7 +19,7 @@ NS_ASSUME_NONNULL_BEGIN
 @interface TintedLensRenderer : NSObject
 
 - (instancetype)initWithEngine:(filament::Engine *)engine
-               textureProvider:(filament::gltfio::TextureProvider *)textureProvider
+                      textures:(ModelTextures *)textures
                   tintMaterial:(NSData *)tintMaterial
             reflectionMaterial:(NSData *)reflectionMaterial;
 

@@ -1,0 +1,248 @@
+// Translucent part of a frame (ADR 0026): gltfio's transmission material, plus
+// the light that the shape of the part bends.
+material {
+    name : translucent_part,
+    shadingModel : lit,
+    blending : opaque,
+    refractionMode : screenspace,
+    refractionType : thin,
+    // Lets each instance follow what its model authors.
+    doubleSided : false,
+    flipUV : false,
+    specularAmbientOcclusion : simple,
+    specularAntiAliasing : true,
+    // The scene has a single directional light and no shadows.
+    variantFilter : [ dynamicLighting, shadowReceiver, vsm, fog, skinning, ssr, stereo ],
+    requires : [
+        uv0
+    ],
+    parameters : [
+        {
+            type : float3,
+            name : baseColorFactor
+        },
+        {
+            type : sampler2d,
+            name : baseColorMap
+        },
+        {
+            type : float,
+            name : metallicFactor
+        },
+        {
+            type : float,
+            name : roughnessFactor
+        },
+        {
+            type : sampler2d,
+            name : metallicRoughnessMap
+        },
+        {
+            type : float,
+            name : normalScale
+        },
+        {
+            type : sampler2d,
+            name : normalMap
+        },
+        {
+            type : float,
+            name : transmissionFactor
+        },
+        {
+            type : sampler2d,
+            name : transmissionMap
+        },
+        {
+            type : float,
+            name : specularFactor
+        },
+        {
+            type : sampler2d,
+            name : specularMap
+        },
+        {
+            type : float3,
+            name : specularColorFactor
+        },
+        {
+            type : sampler2d,
+            name : specularColorMap
+        },
+        {
+            type : float,
+            name : ior
+        },
+        // Temples run front to back, everything else runs around the lenses.
+        {
+            type : bool,
+            name : isTemple
+        },
+        // Origin at the nose bridge, y up, z out of the face, in meters.
+        {
+            type : float4x4,
+            name : headFromWorld,
+            precision : high
+        },
+        {
+            type : ${CAMERA_SAMPLER},
+            name : camera
+        },
+        // Texture coordinates from a position on screen, x right and y up in [0,1].
+        {
+            type : float3x3,
+            name : cameraFromScreen,
+            precision : high
+        },
+        // False in preview mode, whose plain background looks the same whichever
+        // way light bends.
+        {
+            type : bool,
+            name : showsCamera
+        },
+        // The environment map, and what Filament needs to light the scene with it.
+        {
+            type : samplerCubemap,
+            name : room
+        },
+        {
+            type : float,
+            name : roomLastLevel
+        },
+        {
+            type : float,
+            name : roomIntensity
+        }
+    ]
+}
+
+fragment {
+    // Acetate. The ior parameter only sets the surface's reflections and blur (ADR 0025).
+    const float BODY_IOR = 1.5;
+
+    // Rays bent by less than the first angle (radians) are left to Filament,
+    // which also shows the solid parts behind. Past the second one they are ours.
+    const vec2 BEND = vec2(0.04, 0.14);
+
+    // Stand-ins for the head and nose, in head space.
+    const highp vec3 HEAD_CENTER = vec3(0.0, -0.020, -0.117);
+    const highp vec3 HEAD_RADII = vec3(0.068, 0.115, 0.095);
+    const highp vec3 NOSE_CENTER = vec3(0.0, -0.022, -0.026);
+    const highp vec3 NOSE_RADII = vec3(0.012, 0.030, 0.020);
+
+    // How far behind the frame the room around the head counts as being.
+    const float ROOM_DISTANCE = 0.09;
+
+    // Width of the blur per meter, for a roughness of 1.
+    const float BLUR = 0.5;
+
+    // Distance along a ray to an ellipsoid, or -1.
+    highp float hitDistance(highp vec3 origin, highp vec3 direction, highp vec3 center, highp vec3 radii) {
+        origin = (origin - center) / radii;
+        direction /= radii;
+        highp float a = dot(direction, direction);
+        highp float b = dot(origin, direction);
+        highp float k = b * b - a * (dot(origin, origin) - 1.0);
+        return k < 0.0 ? -1.0 : (-b - sqrt(k)) / a;
+    }
+
+    // The camera feed at a position on screen, decoded the way camera_background does it.
+    vec3 cameraAt(highp vec2 position) {
+        highp vec2 uv = (materialParams.cameraFromScreen * vec3(position, 1.0)).xy;
+        vec3 color = texture(materialParams_camera, uv).rgb * ${CAMERA_GAIN};
+        return mix(color / 12.92, pow((color + 0.055) / 1.055, vec3(2.4)), step(0.04045, color));
+    }
+
+    // Light that comes to the part from where the ray goes: the camera feed when
+    // the ray meets the head or passes behind it, otherwise the environment map.
+    vec3 lightAlong(highp vec3 ray, float roughness) {
+        highp vec3 origin = mulMat4x4Float3(materialParams.headFromWorld, getUserWorldPosition()).xyz;
+        highp vec3 direction = mat3(materialParams.headFromWorld) * ray;
+
+        float visible = 1.0;
+        highp float distance = hitDistance(origin, direction, HEAD_CENTER, HEAD_RADII);
+        if (distance <= 0.0) distance = hitDistance(origin, direction, NOSE_CENTER, NOSE_RADII);
+        if (distance <= 0.0) {
+            distance = ROOM_DISTANCE / max(-direction.z, 0.12);
+            visible = smoothstep(0.05, 0.25, -direction.z);
+        }
+
+        highp vec4 clip = mulMat4x4Float3(getClipFromWorldMatrix(), getWorldPosition() + ray * distance);
+        highp vec2 position = clip.xy / clip.w * 0.5 + 0.5;
+        vec2 inside = smoothstep(vec2(0.0), vec2(0.05), position) * smoothstep(vec2(1.0), vec2(0.95), position);
+        visible *= inside.x * inside.y;
+
+        vec3 behind = cameraAt(position);
+        float radius = roughness * roughness * BLUR * distance * getClipFromViewMatrix()[1][1] / clip.w * 0.5;
+        if (radius > 0.001) {
+            vec2 aspect = vec2(getResolution().y * getResolution().z, 1.0);
+            for (int i = 0; i < 8; i++) {
+                float angle = float(i) * 2.39996;
+                float offset = sqrt((float(i) + 0.5) / 8.0) * radius;
+                behind += cameraAt(position + offset * aspect * vec2(cos(angle), sin(angle)));
+            }
+            behind /= 9.0;
+        }
+
+        float level = materialParams.roomLastLevel * roughness * (2.0 - roughness);
+        vec3 room = textureLod(materialParams_room, ray, level).rgb * materialParams.roomIntensity * getExposure();
+        return mix(room, behind, visible);
+    }
+
+    // Direction in which the ray that reaches the eye along `view` left the part,
+    // taken as a round bar: it bends once going in and once coming out.
+    highp vec3 bentRay(highp vec3 view, highp vec3 normal) {
+        // The z axis of the head, in world space.
+        highp vec3 front = vec3(materialParams.headFromWorld[0].z, materialParams.headFromWorld[1].z,
+                materialParams.headFromWorld[2].z);
+        highp vec3 axis = front;
+        if (!materialParams.isTemple) {
+            axis = cross(front, normal);
+            if (dot(axis, axis) < 1e-6) axis = cross(front, view + vec3(1e-3, 0.0, 0.0));
+            axis = normalize(axis);
+        }
+
+        highp vec3 inner = refract(-view, normal, 1.0 / BODY_IOR);
+        highp vec3 across = inner - dot(inner, axis) * axis;
+        highp vec3 exitNormal =
+                normalize(normal - 2.0 * dot(normal, across) / max(dot(across, across), 1e-6) * across);
+        highp vec3 outer = refract(inner, -exitNormal, BODY_IOR);
+        // Zero when the light can't get out on that side.
+        return dot(outer, outer) > 0.5 ? normalize(outer) : -view;
+    }
+
+    void material(inout MaterialInputs material) {
+        highp vec2 uv = getUV0();
+        material.normal = texture(materialParams_normalMap, uv).xyz * 2.0 - 1.0;
+        material.normal.xy *= materialParams.normalScale;
+        prepareMaterial(material);
+
+        vec4 metallicRoughness = texture(materialParams_metallicRoughnessMap, uv);
+        vec3 baseColor = materialParams.baseColorFactor * texture(materialParams_baseColorMap, uv).rgb;
+        material.metallic = materialParams.metallicFactor * metallicRoughness.b;
+        material.roughness = materialParams.roughnessFactor * metallicRoughness.g;
+        material.ior = materialParams.ior;
+        material.specularFactor = materialParams.specularFactor * texture(materialParams_specularMap, uv).a;
+        material.specularColorFactor =
+                materialParams.specularColorFactor * texture(materialParams_specularColorMap, uv).rgb;
+
+        highp vec3 view = getWorldViewVector();
+        highp vec3 ray = materialParams.showsCamera ? bentRay(view, getWorldNormalVector()) : -view;
+        float straight = smoothstep(cos(BEND.y), cos(BEND.x), dot(ray, -view));
+
+        float transmission = materialParams.transmissionFactor * texture(materialParams_transmissionMap, uv).r;
+        float bent = transmission * (1.0 - material.metallic) * (1.0 - straight);
+        if (bent > 0.0) {
+            // Each of the two surfaces reflects its share.
+            float reflectance = sq((BODY_IOR - 1.0) / (BODY_IOR + 1.0));
+            float kept = 1.0 - mix(reflectance, 1.0, pow5(1.0 - getNdotV()));
+            vec3 light = lightAlong(ray, material.roughness) * sq(kept);
+            // An alpha of 0 leaves it out of the camera's exposure, already applied.
+            material.emissive = vec4(light * baseColor * bent, 0.0);
+        }
+
+        // What is left for Filament to draw.
+        material.baseColor = vec4(baseColor * (1.0 - bent), 1.0);
+        material.transmission = transmission * straight / max(1.0 - bent, 1e-3);
+    }
+}

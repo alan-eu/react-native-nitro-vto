@@ -1,7 +1,6 @@
 package eu.alan.vto.core
 
 import android.graphics.Bitmap
-import android.graphics.BitmapFactory
 import java.nio.ByteBuffer
 import java.util.TreeMap
 
@@ -85,12 +84,6 @@ class GlbTintedLenses(source: ByteBuffer) {
     }
 
     /** Image of a material's [reference] to a texture, null when there is none. */
-    private fun readImage(json: GlbJson, reference: IntRange?): Bitmap? {
-        val image = json.textureImage(json.member(reference, "index")) ?: return null
-        val options = BitmapFactory.Options().apply {
-            inPremultiplied = false
-            inScaled = false
-        }
-        return BitmapFactory.decodeByteArray(image, 0, image.size, options)
-    }
+    private fun readImage(json: GlbJson, reference: IntRange?): Bitmap? =
+        ModelTextures.decode(json.textureImage(json.member(reference, "index")))
 }

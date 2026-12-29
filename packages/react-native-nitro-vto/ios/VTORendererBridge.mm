@@ -210,7 +210,11 @@ static NSString *const TAG = @"VTORenderer";
             weakSelf.onGlassesDisplayed(url);
         }
     };
-    [_glassesRenderer setupWithEngine:_engine scene:_scene modelUrl:modelUrl];
+    [_glassesRenderer setupWithEngine:_engine
+                                scene:_scene
+                               camera:_cameraTextureRenderer
+                          environment:_environmentLightingRenderer
+                             modelUrl:modelUrl];
 
     // Setup debug renderer
     _debugRenderer = [[DebugRenderer alloc] init];

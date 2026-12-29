@@ -130,6 +130,7 @@ static constexpr uint16_t kIndices[6] = { 0, 1, 2, 2, 1, 3 };
     // No need to retain - Filament takes ownership and releases when appropriate
     // See: https://github.com/google/filament/blob/main/ios/samples/hello-ar/hello-ar/FilamentArView/FullScreenTriangle.cpp
     _cameraFeedTexture->setExternalImage(*_engine, pixelBuffer);
+    _texture = _cameraFeedTexture;
 
     // Update texture transform for proper orientation
     [self updateTextureTransformWithFrame:frame];
@@ -145,6 +146,7 @@ static constexpr uint16_t kIndices[6] = { 0, 1, 2, 2, 1, 3 };
     // to, to pre-invert the view's tonemap), so Filament must not convert here.
     _solidMaterialInstance->setParameter("color", float4{red, green, blue, 1.0f});
     [self bindBackgroundMaterial:_solidMaterialInstance];
+    _texture = nullptr;
 }
 
 - (void)useCameraFeed {
@@ -193,6 +195,12 @@ static constexpr uint16_t kIndices[6] = { 0, 1, 2, 2, 1, 3 };
                            transformInv.tx, transformInv.ty, 1.0f);
 
     _cameraMaterialInstance->setParameter("textureTransform", textureTransform);
+
+    // The quad's texture coordinates have y down.
+    const mat3f quadFromScreen(1.0f,  0.0f, 0.0f,
+                               0.0f, -1.0f, 0.0f,
+                               0.0f,  1.0f, 1.0f);
+    _textureFromScreen = textureTransform * quadFromScreen;
 }
 
 - (void)createCameraFeedTriangle {

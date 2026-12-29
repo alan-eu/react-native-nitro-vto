@@ -1,6 +1,9 @@
 #import <Foundation/Foundation.h>
 #import <ARKit/ARKit.h>
 
+@class CameraTextureRenderer;
+@class EnvironmentLightingRenderer;
+
 namespace filament {
     class Engine;
     class Scene;
@@ -23,9 +26,12 @@ NS_ASSUME_NONNULL_BEGIN
 /// preview mode there is no face, so it fires on the first rendered frame.
 @property (nonatomic, copy, nullable) void (^onGlassesDisplayed)(NSString *url);
 
-/// Setup the glasses renderer with Filament engine and scene
+/// Setup the glasses renderer with Filament engine and scene. The other
+/// renderers provide what is seen through translucent parts.
 - (void)setupWithEngine:(filament::Engine *)engine
                   scene:(filament::Scene *)scene
+                 camera:(CameraTextureRenderer *)camera
+            environment:(EnvironmentLightingRenderer *)environment
                modelUrl:(NSString *)modelUrl;
 
 /// Update glasses transform based on detected face
