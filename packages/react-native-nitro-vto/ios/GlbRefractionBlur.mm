@@ -20,19 +20,6 @@ constexpr float reflectance(float ior) {
 
 constexpr float kSpecularScale = reflectance(kDefaultIor) / reflectance(kSkinDistanceIor);
 
-// Whether the authoring tool marks the frame as milky. gltfio doesn't know that
-// setting, and less blur would make these frames look even clearer.
-bool isMilky(const GlbJson &json) {
-    const Range extras = json.member(json.rootMember("asset"), "extras");
-    const Range generations = json.member(extras, "generations");
-    if (generations.empty()) return false;
-    for (const Range &generation : json.children(generations)) {
-        const Range info = json.member(generation, "additionalInfo");
-        if (json.string(json.member(info, "diffuseTransmission")) == "true") return true;
-    }
-    return false;
-}
-
 std::string scaledSpecularColor(const GlbJson &json, Range authored) {
     float color[3] = {1.0f, 1.0f, 1.0f};
     json.numbers(authored, color, 3);
@@ -47,7 +34,7 @@ std::string scaledSpecularColor(const GlbJson &json, Range authored) {
 + (NSData *)matchSkinDistance:(NSData *)glb {
     const GlbJson json(glb);
     const Range materials = json.rootMember("materials");
-    if (materials.empty() || isMilky(json)) return glb;
+    if (materials.empty()) return glb;
 
     std::map<size_t, std::string> insertions;
     for (const Range &material : json.children(materials)) {
