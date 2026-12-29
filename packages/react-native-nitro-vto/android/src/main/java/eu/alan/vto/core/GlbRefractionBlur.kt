@@ -26,7 +26,6 @@ object GlbRefractionBlur {
     fun matchSkinDistance(glb: ByteBuffer): ByteBuffer {
         val json = GlbJson(glb)
         val materials = json.rootMember("materials") ?: return glb
-        if (isMilky(json)) return glb
 
         val insertions = TreeMap<Int, String>()
         for (material in json.children(materials)) {
@@ -56,19 +55,6 @@ object GlbRefractionBlur {
     private fun reflectance(ior: Float): Float {
         val ratio = (ior - 1f) / (ior + 1f)
         return ratio * ratio
-    }
-
-    /**
-     * Whether the authoring tool marks the frame as milky. gltfio doesn't know that
-     * setting, and less blur would make these frames look even clearer.
-     */
-    private fun isMilky(json: GlbJson): Boolean {
-        val extras = json.member(json.rootMember("asset"), "extras")
-        val generations = json.member(extras, "generations") ?: return false
-        return json.children(generations).any { generation ->
-            val info = json.member(generation, "additionalInfo")
-            json.string(json.member(info, "diffuseTransmission")) == "true"
-        }
     }
 
     private fun scaledSpecularColor(json: GlbJson, authored: IntRange?): String {

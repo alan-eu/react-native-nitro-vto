@@ -30,9 +30,11 @@ Chosen option: **lower the index of refraction**, from 1.5 to 1.15.
   keep in step with gltfio's.
 
 `GlbRefractionBlur` writes both values in the JSON of the glb in memory at
-load. It leaves alone materials that author their own index, and the 10 models
-flagged `diffuseTransmission` by the authoring tool: they are milky, we don't
-support that, and less blur would make them look even clearer.
+load. It leaves alone materials that author their own index.
+
+The authoring tool flags 10 models as `diffuseTransmission`. This doesn't mean
+milky: photos of one, 793026, show clear crystal, and two others have rims that
+aren't see-through. They are treated like the rest.
 
 ### Consequences
 
