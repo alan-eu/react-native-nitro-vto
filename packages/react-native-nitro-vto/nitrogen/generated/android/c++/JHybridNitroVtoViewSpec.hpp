@@ -72,8 +72,6 @@ namespace margelo::nitro::nitrovto {
     void setMode(const std::optional<std::string>& mode) override;
     std::optional<std::string> getPreviewBackgroundColor() override;
     void setPreviewBackgroundColor(const std::optional<std::string>& previewBackgroundColor) override;
-    bool getIsClipOn() override;
-    void setIsClipOn(bool isClipOn) override;
 
   public:
     // Methods

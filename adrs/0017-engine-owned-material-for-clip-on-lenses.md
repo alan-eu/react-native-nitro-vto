@@ -1,5 +1,7 @@
 # Swap clip-on lenses to an engine-owned material instead of the glb's
 
+> Superseded by [ADR 0022](./0022-double-sided-lenses-drop-clip-on-material.md).
+
 ## Context and Problem Statement
 
 Clip-on / solar (tinted sunglass) frames rendered with a bright "chrome"

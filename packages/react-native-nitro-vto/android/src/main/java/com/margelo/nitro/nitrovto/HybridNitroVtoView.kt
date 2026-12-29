@@ -78,12 +78,6 @@ class HybridNitroVtoView(private val reactContext: ThemedReactContext) : HybridN
             nitroVtoView.setShowNativeFPS(value)
         }
 
-    override var isClipOn: Boolean = false
-        set(value) {
-            field = value
-            nitroVtoView.setIsClipOn(value)
-        }
-
     override var mode: String? = null
         set(value) {
             field = value
