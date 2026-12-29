@@ -1,8 +1,11 @@
 #import "GlassesRenderer.h"
+#import "GlbSolidParts.h"
 #import "GlbTexturePruner.h"
+#import "GlbTintedLenses.h"
 #import "LoaderUtils.h"
 #import "MatrixUtils.h"
 #import "OcclusionConstants.h"
+#import "TintedLensRenderer.h"
 
 #include <filament/Engine.h>
 #include <filament/Scene.h>
@@ -72,6 +75,7 @@ static filament::math::float3 templeTipRootLocal(filament::TransformManager &tm,
 @property (nonatomic, assign) FilamentAsset *glassesAsset;
 @property (nonatomic, assign) MaterialProvider *materialProvider;
 @property (nonatomic, assign) TextureProvider *textureProvider;
+@property (nonatomic, strong) TintedLensRenderer *tintedLensRenderer;
 
 // Thread management
 @property (nonatomic, strong) dispatch_queue_t loadQueue;
@@ -164,6 +168,12 @@ static filament::math::float3 templeTipRootLocal(filament::TransformManager &tm,
     _resourceLoader->addTextureProvider("image/png", _textureProvider);
     _resourceLoader->addTextureProvider("image/jpeg", _textureProvider);
 
+    _tintedLensRenderer = [[TintedLensRenderer alloc]
+            initWithEngine:engine
+           textureProvider:_textureProvider
+              tintMaterial:[LoaderUtils loadAssetNamed:@"materials/lens_tint.filamat"]
+        reflectionMaterial:[LoaderUtils loadAssetNamed:@"materials/lens_reflection.filamat"]];
+
     // Load model
     [self loadModelFromUrl:modelUrl];
 }
@@ -184,7 +194,13 @@ static filament::math::float3 templeTipRootLocal(filament::TransformManager &tm,
 
         NSError *error = nil;
         NSData *modelData = [LoaderUtils loadFromUrl:url error:&error];
-        if (modelData) modelData = [GlbTexturePruner pruneUnusedTextures:modelData];
+        GlbSolidParts *solidParts = nil;
+        GlbTintedLenses *tintedLenses = nil;
+        if (modelData) {
+            modelData = [GlbTexturePruner pruneUnusedTextures:modelData];
+            solidParts = [[GlbSolidParts alloc] initWithGlb:modelData];
+            tintedLenses = [[GlbTintedLenses alloc] initWithGlb:solidParts.glb];
+        }
 
         dispatch_async(dispatch_get_main_queue(), ^{
             if (generation != strongSelf.loadGeneration) {
@@ -197,7 +213,7 @@ static filament::math::float3 templeTipRootLocal(filament::TransformManager &tm,
                 return;
             }
 
-            [strongSelf loadModelFromData:modelData url:url];
+            [strongSelf loadModelWithSolidParts:solidParts tintedLenses:tintedLenses url:url];
 
             if (strongSelf.onModelLoaded) {
                 strongSelf.onModelLoaded(url);
@@ -206,9 +222,12 @@ static filament::math::float3 templeTipRootLocal(filament::TransformManager &tm,
     });
 }
 
-- (void)loadModelFromData:(NSData *)data url:(NSString *)url {
+- (void)loadModelWithSolidParts:(GlbSolidParts *)solidParts
+                   tintedLenses:(GlbTintedLenses *)tintedLenses
+                            url:(NSString *)url {
     if (!_assetLoader || !_resourceLoader || !_scene) return;
 
+    NSData *data = tintedLenses.glb;
     FilamentAsset *asset = _assetLoader->createAsset((const uint8_t *)data.bytes, (uint32_t)data.length);
     if (!asset) {
         NSLog(@"%@: Failed to create glasses asset", TAG);
@@ -238,7 +257,9 @@ static filament::math::float3 templeTipRootLocal(filament::TransformManager &tm,
     // updateTransformWithFace will fire the callback.
     _hasDisplayedCurrentModel = NO;
     [self cacheTempleArticulationState];
+    [solidParts restoreDroppedSettingsInAsset:_glassesAsset];
     [self configureLensMaterial];
+    [_tintedLensRenderer attachLenses:tintedLenses toAsset:_glassesAsset];
     [self cacheLensVerticalOffset];
     [self hide];
 }
@@ -259,6 +280,7 @@ static filament::math::float3 templeTipRootLocal(filament::TransformManager &tm,
     }
     _assetLoader->destroyAsset(_glassesAsset);
     _glassesAsset = nullptr;
+    [_tintedLensRenderer detach];
 }
 
 // Make the lens material instances double-sided. The lenses are thin single-sided
@@ -548,7 +570,7 @@ static filament::math::float3 templeTipRootLocal(filament::TransformManager &tm,
 - (void)switchModelWithUrl:(NSString *)modelUrl {
     if (!_scene || !_assetLoader) return;
 
-    // The swap happens in loadModelFromData:url: once the new glb is ready.
+    // The swap happens once the new glb is ready.
     [self loadModelFromUrl:modelUrl];
 }
 
@@ -560,6 +582,7 @@ static filament::math::float3 templeTipRootLocal(filament::TransformManager &tm,
     _loadGeneration++;
 
     [self removeCurrentModel];
+    [_tintedLensRenderer destroy];
 
     // ResourceLoader must be destroyed before TextureProvider
     if (_resourceLoader) {

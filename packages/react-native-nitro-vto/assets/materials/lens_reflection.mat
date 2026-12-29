@@ -1,0 +1,64 @@
+// Second of the two draws of a tinted lens (ADR 0024): adds the reflections of
+// the glass on top, and the diffuse light of the share that doesn't transmit.
+material {
+    name : lens_reflection,
+    shadingModel : lit,
+    blending : add,
+    // Reflect on the nearest surface of the shell only.
+    transparency : twoPassesOneSide,
+    flipUV : false,
+    specularAmbientOcclusion : simple,
+    specularAntiAliasing : true,
+    // The scene has a single directional light and no shadows.
+    variantFilter : [ dynamicLighting, shadowReceiver, vsm, fog, skinning, ssr, stereo ],
+    requires : [
+        uv0
+    ],
+    parameters : [
+        {
+            type : float3,
+            name : tintFactor
+        },
+        {
+            type : sampler2d,
+            name : tintMap
+        },
+        {
+            type : float,
+            name : transmissionFactor
+        },
+        {
+            type : sampler2d,
+            name : transmissionMap
+        },
+        {
+            type : float,
+            name : roughness
+        },
+        {
+            type : float,
+            name : specularFactor
+        },
+        {
+            type : float3,
+            name : specularColorFactor
+        },
+        {
+            type : sampler2d,
+            name : specularColorMap
+        }
+    ]
+}
+
+fragment {
+    void material(inout MaterialInputs material) {
+        prepareMaterial(material);
+        vec3 tint = materialParams.tintFactor * texture(materialParams_tintMap, getUV0()).rgb;
+        float transmission = materialParams.transmissionFactor * texture(materialParams_transmissionMap, getUV0()).r;
+        material.baseColor = vec4(tint * (1.0 - transmission), 0.0);
+        material.roughness = materialParams.roughness;
+        material.specularFactor = materialParams.specularFactor;
+        material.specularColorFactor =
+                materialParams.specularColorFactor * texture(materialParams_specularColorMap, getUV0()).rgb;
+    }
+}
