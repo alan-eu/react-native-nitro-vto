@@ -18,8 +18,8 @@ fragment {
         vec4 color = materialParams.color;
         // The caller gives us a display-encoded (sRGB) color: the piecewise
         // sRGB→linear decode is the exact inverse of the view's sRGB encoder,
-        // and the view's tone mapping is linear (ADR 0019), so the pixel on
-        // screen is exactly the color that was asked for.
+        // and the view's tone curve only touches highlights (ADR 0023), so
+        // below them the pixel on screen is the color that was asked for.
         color.rgb = mix(
             color.rgb / 12.92,
             pow((color.rgb + 0.055) / 1.055, vec3(2.4)),

@@ -1,5 +1,8 @@
 # Neutral tone pipeline and spec-parity transmission rendering
 
+> Tone curve superseded by [ADR 0023](./0023-neutral-tone-curve-without-shadow-toe.md):
+> PBR Neutral is not identity below its knee, as stated here.
+
 ## Context and Problem Statement
 
 Translucent frames (`KHR_materials_transmission`, per ADR 0009) rendered
