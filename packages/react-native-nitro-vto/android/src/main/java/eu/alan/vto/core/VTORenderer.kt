@@ -263,20 +263,22 @@ class VTORenderer(private val context: Context) {
 
         // Filament's screen-space refraction (used by KHR_materials_transmission) fails to
         // populate the refraction source on the Android GL backend when the projection is
-        // set via setCustomProjection — the frame ends up sampling black. The
-        // setProjection(fov, aspect, near, far) overload (Filament builds the matrix
-        // itself) is the only one where refraction works. Derive the vertical fov from
-        // ARCore's projection matrix so the glasses still align with the tracked face;
-        // the horizontal flip ARCore bakes into m[0] (front camera mirror) is applied at
+        // set via setCustomProjection — the frame ends up sampling black. So Filament builds
+        // the matrix itself, from the same frustum as ARCore's. That frustum is off-center,
+        // because the lens axis doesn't land exactly in the middle of the image.
+        // The horizontal flip ARCore bakes into m[0] (front camera mirror) is applied at
         // the model-matrix level on each ARCore-tracked entity (see GlassesRenderer and
         // FaceOcclusionRenderer), so the view matrix stays determinant-positive and the
         // refraction pass keeps working.
-        val fovYRadians = 2.0 * kotlin.math.atan(1.0 / projMatrix[5])
-        val fovYDegrees = Math.toDegrees(fovYRadians)
-        val aspect = width.toDouble() / height.toDouble()
-
+        val scaleX = kotlin.math.abs(projMatrix[0])
+        val scaleY = projMatrix[5]
+        val centerX = projMatrix[8]
+        val centerY = projMatrix[9]
         filamentCamera.setProjection(
-            fovYDegrees, aspect, near, far, Camera.Fov.VERTICAL
+            Camera.Projection.PERSPECTIVE,
+            near * (centerX - 1) / scaleX, near * (centerX + 1) / scaleX,
+            near * (centerY - 1) / scaleY, near * (centerY + 1) / scaleY,
+            near, far
         )
         filamentCamera.setModelMatrix(cameraModelMatrix)
     }

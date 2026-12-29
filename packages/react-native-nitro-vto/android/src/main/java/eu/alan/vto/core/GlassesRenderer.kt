@@ -417,10 +417,10 @@ class GlassesRenderer(private val context: Context) {
             tempMatrix16[14] = noseBridgeWorld[2] + forwardZ * forwardOffset - upZ * lensVerticalOffset
 
             // Mirror X for the front-facing camera: ARCore's projection encodes the mirror
-            // in m[0] < 0, but VTORenderer uses Filament's setProjection(fov, aspect, …) which
-            // can't express it — and setCustomProjection with ARCore's raw matrix silently
-            // breaks screen-space refraction. Instead we mirror every ARCore-tracked
-            // transform here (pre-multiply by scale(-1, 1, 1) → negate row 0 of this 4x4).
+            // in m[0] < 0, but VTORenderer leaves it out, because setCustomProjection with
+            // ARCore's raw matrix silently breaks screen-space refraction. Instead we mirror
+            // every ARCore-tracked transform here (pre-multiply by scale(-1, 1, 1) → negate
+            // row 0 of this 4x4).
             // Keeps the Filament view matrix determinant-positive → refraction keeps working.
             tempMatrix16[0] = -tempMatrix16[0]
             tempMatrix16[4] = -tempMatrix16[4]
