@@ -20,7 +20,7 @@ import kotlin.math.pow
  *   setup; never modulated per frame (see ADR 0011).
  * - Per-frame directional ("sun") light driven by ARCore's
  *   AMBIENT_INTENSITY mode color-correction signal (the only mode
- *   ARCore exposes for front-camera face tracking).
+ *   ARCore exposes for front-camera face tracking). Off in preview mode.
  */
 class EnvironmentLightingRenderer(private val context: Context) {
 
@@ -148,6 +148,14 @@ class EnvironmentLightingRenderer(private val context: Context) {
         val instance = lm.getInstance(directionalLightEntity)
         lm.setColor(instance, r, g, b)
         lm.setIntensity(instance, intensityLux)
+    }
+
+    /**
+     * Turn the directional light off until the next AR light estimate.
+     */
+    fun turnOffDirectional() {
+        val lm = engine.lightManager
+        lm.setIntensity(lm.getInstance(directionalLightEntity), 0.0f)
     }
 
     private fun srgbToLinear(c: Float): Float {

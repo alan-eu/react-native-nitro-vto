@@ -15,7 +15,8 @@ NS_ASSUME_NONNULL_BEGIN
  *   setup; never modulated per frame (see ADR 0011).
  * - Per-frame directional ("sun") light driven by ARKit's
  *   ARDirectionalLightEstimate (when face-tracking provides it):
- *   intensity in lux, direction in face-local-ish space.
+ *   intensity in lux, direction in face-local-ish space. Off in
+ *   preview mode.
  */
 @interface EnvironmentLightingRenderer : NSObject
 
@@ -26,6 +27,9 @@ NS_ASSUME_NONNULL_BEGIN
 /// the estimate isn't an ARDirectionalLightEstimate (older iOS or
 /// non-face-tracking sessions).
 - (void)updateDirectionalFromARKitWithLightEstimate:(ARLightEstimate *)lightEstimate;
+
+/// Turn the directional light off until the next AR light estimate.
+- (void)turnOffDirectional;
 
 /// Cleanup and destroy resources
 - (void)destroy;

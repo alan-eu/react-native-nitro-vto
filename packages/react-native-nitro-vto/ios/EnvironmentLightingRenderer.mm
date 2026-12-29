@@ -136,6 +136,13 @@ static NSString *const TAG = @"EnvironmentLighting";
     lm.setIntensity(instance, intensityLux);
 }
 
+- (void)turnOffDirectional {
+    if (!_engine) return;
+
+    LightManager &lm = _engine->getLightManager();
+    lm.setIntensity(lm.getInstance(_directionalLightEntity), 0.0f);
+}
+
 - (void)destroy {
     if (!_engine) return;
 
