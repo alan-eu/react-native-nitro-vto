@@ -17,7 +17,6 @@ import com.google.android.filament.gltfio.ResourceLoader
 import com.google.android.filament.gltfio.UbershaderProvider
 import com.google.ar.core.AugmentedFace
 import com.google.ar.core.Frame
-import java.nio.ByteBuffer
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicLong
 
@@ -35,6 +34,7 @@ class GlassesRenderer(private val context: Context) {
     private lateinit var scene: Scene
     private lateinit var assetLoader: AssetLoader
     private lateinit var resourceLoader: ResourceLoader
+    private lateinit var tintedLensRenderer: TintedLensRenderer
     private var glassesAsset: FilamentAsset? = null
 
     // Thread management for URL loading
@@ -131,6 +131,7 @@ class GlassesRenderer(private val context: Context) {
         val materialProvider = UbershaderProvider(engine)
         assetLoader = AssetLoader(engine, materialProvider, EntityManager.get())
         resourceLoader = ResourceLoader(engine)
+        tintedLensRenderer = TintedLensRenderer(context, engine)
 
         // Load model
         loadModel(modelUrl)
@@ -149,6 +150,8 @@ class GlassesRenderer(private val context: Context) {
             try {
                 val modelBuffer = LoaderUtils.loadFromUrl(context, url)
                 GlbTexturePruner.pruneUnusedTextures(modelBuffer)
+                val solidParts = GlbSolidParts(modelBuffer)
+                val tintedLenses = GlbTintedLenses(solidParts.glb)
 
                 mainHandler.post {
                     if (generation != loadGeneration.get()) {
@@ -156,7 +159,7 @@ class GlassesRenderer(private val context: Context) {
                         return@post
                     }
                     try {
-                        loadModelBuffer(modelBuffer, url)
+                        loadModel(solidParts, tintedLenses, url)
                         onModelLoaded?.invoke(url)
                     } catch (e: Exception) {
                         Log.e(TAG, "Failed to load model buffer on main thread: ${e.message}")
@@ -170,8 +173,8 @@ class GlassesRenderer(private val context: Context) {
         }
     }
 
-    private fun loadModelBuffer(modelBuffer: ByteBuffer, url: String) {
-        val asset = assetLoader.createAsset(modelBuffer)
+    private fun loadModel(solidParts: GlbSolidParts, tintedLenses: GlbTintedLenses, url: String) {
+        val asset = assetLoader.createAsset(tintedLenses.glb)
         if (asset == null) {
             Log.e(TAG, "Failed to create glasses asset")
             return
@@ -195,7 +198,9 @@ class GlassesRenderer(private val context: Context) {
         // the next time updateTransform runs for this freshly-loaded model.
         hasDisplayedCurrentModel = false
         cacheTempleArticulationState(asset)
+        solidParts.restoreDroppedSettings(asset)
         configureLensMaterial(asset)
+        tintedLensRenderer.attach(tintedLenses, asset)
         cacheLensVerticalOffset(asset)
         hide()
     }
@@ -212,6 +217,7 @@ class GlassesRenderer(private val context: Context) {
         scene.removeEntities(asset.entities)
         assetLoader.destroyAsset(asset)
         glassesAsset = null
+        tintedLensRenderer.detach()
     }
 
     // Make the lens material instances double-sided. The lenses are thin single-sided
@@ -580,7 +586,7 @@ class GlassesRenderer(private val context: Context) {
      * @param modelUrl URL to the new model (GLB format)
      */
     fun switchModel(modelUrl: String) {
-        // The swap happens in loadModelBuffer once the new glb is ready.
+        // The swap happens once the new glb is ready.
         loadModel(modelUrl)
     }
 
@@ -593,6 +599,7 @@ class GlassesRenderer(private val context: Context) {
         // Filament objects torn down below.
         loadGeneration.incrementAndGet()
         removeCurrentModel()
+        tintedLensRenderer.destroy()
         resourceLoader.destroy()
         assetLoader.destroy()
     }

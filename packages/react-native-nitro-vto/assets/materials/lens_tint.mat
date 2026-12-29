@@ -1,0 +1,40 @@
+// First of the two draws of a tinted lens (ADR 0024): multiplies what is already
+// on screen behind the lens by the tint. A lens is a closed shell, so with back
+// faces culled the color applies once. It must not write depth: the second draw
+// computes slightly different depths and would lose triangles to it.
+material {
+    name : lens_tint,
+    shadingModel : unlit,
+    blending : multiply,
+    flipUV : false,
+    requires : [
+        uv0
+    ],
+    parameters : [
+        {
+            type : float3,
+            name : tintFactor
+        },
+        {
+            type : sampler2d,
+            name : tintMap
+        },
+        {
+            type : float,
+            name : transmissionFactor
+        },
+        {
+            type : sampler2d,
+            name : transmissionMap
+        }
+    ]
+}
+
+fragment {
+    void material(inout MaterialInputs material) {
+        prepareMaterial(material);
+        vec3 tint = materialParams.tintFactor * texture(materialParams_tintMap, getUV0()).rgb;
+        float transmission = materialParams.transmissionFactor * texture(materialParams_transmissionMap, getUV0()).r;
+        material.baseColor = vec4(tint * transmission, 1.0);
+    }
+}
