@@ -148,6 +148,7 @@ class GlassesRenderer(private val context: Context) {
         executor.execute {
             try {
                 val modelBuffer = LoaderUtils.loadFromUrl(context, url)
+                GlbTexturePruner.pruneUnusedTextures(modelBuffer)
 
                 mainHandler.post {
                     if (generation != loadGeneration.get()) {

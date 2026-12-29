@@ -1,4 +1,5 @@
 #import "GlassesRenderer.h"
+#import "GlbTexturePruner.h"
 #import "LoaderUtils.h"
 #import "MatrixUtils.h"
 #import "OcclusionConstants.h"
@@ -183,6 +184,7 @@ static filament::math::float3 templeTipRootLocal(filament::TransformManager &tm,
 
         NSError *error = nil;
         NSData *modelData = [LoaderUtils loadFromUrl:url error:&error];
+        if (modelData) modelData = [GlbTexturePruner pruneUnusedTextures:modelData];
 
         dispatch_async(dispatch_get_main_queue(), ^{
             if (generation != strongSelf.loadGeneration) {

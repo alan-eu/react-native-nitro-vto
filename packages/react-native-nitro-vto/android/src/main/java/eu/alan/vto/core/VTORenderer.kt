@@ -14,7 +14,6 @@ import com.google.android.filament.EntityManager
 import com.google.android.filament.Renderer
 import com.google.android.filament.Scene
 import com.google.android.filament.SwapChain
-import com.google.android.filament.ToneMapper
 import com.google.android.filament.View
 import com.google.android.filament.Viewport
 import com.google.ar.core.Frame
@@ -164,18 +163,12 @@ class VTORenderer(private val context: Context) {
         // Configure view
         view.isPostProcessingEnabled = true
 
-        // Khronos PBR Neutral tone mapping (ADR 0019) — identity below its
-        // ~0.76 knee, gentle highlight rolloff above. The camera feed
-        // (mostly below the knee) round-trips essentially unchanged and the
-        // refraction pass samples an undistorted feed, while specular
-        // highlights compress gracefully instead of clipping, so the lights
-        // can be pushed hard enough to give the glasses their shine. Only
-        // feed-safe operators belong here — a curved one (Filmic/ACES)
-        // would need the feed pre-inversion back, and the refraction pass
-        // would resample the distorted result.
-        colorGrading = ColorGrading.Builder()
-            .toneMapper(ToneMapper.PBRNeutralToneMapper())
-            .build(engine)
+        // Leaves colors unchanged up to the highlights (ADR 0023), so the
+        // camera feed round-trips and the refraction pass samples an
+        // undistorted feed. A curve that bends shadows or mid-tones (Filmic,
+        // ACES) would need the feed pre-inverted, and refraction would
+        // resample the distorted result.
+        colorGrading = NeutralColorGrading.build(engine)
         view.colorGrading = colorGrading
 
         // SSAO — grounds the glasses to the face (contact shadow at the
