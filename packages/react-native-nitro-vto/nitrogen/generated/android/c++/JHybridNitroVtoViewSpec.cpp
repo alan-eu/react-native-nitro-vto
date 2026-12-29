@@ -181,15 +181,6 @@ namespace margelo::nitro::nitrovto {
     static const auto method = _javaPart->javaClassStatic()->getMethod<void(jni::alias_ref<jni::JString> /* previewBackgroundColor */)>("setPreviewBackgroundColor");
     method(_javaPart, previewBackgroundColor.has_value() ? jni::make_jstring(previewBackgroundColor.value()) : nullptr);
   }
-  bool JHybridNitroVtoViewSpec::getIsClipOn() {
-    static const auto method = _javaPart->javaClassStatic()->getMethod<jboolean()>("isClipOn");
-    auto __result = method(_javaPart);
-    return static_cast<bool>(__result);
-  }
-  void JHybridNitroVtoViewSpec::setIsClipOn(bool isClipOn) {
-    static const auto method = _javaPart->javaClassStatic()->getMethod<void(jboolean /* isClipOn */)>("setClipOn");
-    method(_javaPart, isClipOn);
-  }
 
   // Methods
   void JHybridNitroVtoViewSpec::hideGlasses() {

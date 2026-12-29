@@ -55,7 +55,6 @@ namespace margelo::nitro::nitrovto::views {
     nitro::ReactProp<std::optional<bool>> showNativeFPS;
     nitro::ReactProp<std::optional<std::string>> mode;
     nitro::ReactProp<std::optional<std::string>> previewBackgroundColor;
-    nitro::ReactProp<bool> isClipOn;
     nitro::ReactProp<std::optional<std::function<void(const std::shared_ptr<HybridNitroVtoViewSpec>& /* ref */)>>> hybridRef;
 
     [[nodiscard]]
@@ -71,7 +70,6 @@ namespace margelo::nitro::nitrovto::views {
              showNativeFPS.hasSameValue(other.showNativeFPS) &&
              mode.hasSameValue(other.mode) &&
              previewBackgroundColor.hasSameValue(other.previewBackgroundColor) &&
-             isClipOn.hasSameValue(other.isClipOn) &&
              hybridRef.hasSameValue(other.hybridRef);
     }
 
@@ -88,7 +86,6 @@ namespace margelo::nitro::nitrovto::views {
              showNativeFPS.isProvided() ||
              mode.isProvided() ||
              previewBackgroundColor.isProvided() ||
-             isClipOn.isProvided() ||
              hybridRef.isProvided();
     }
 

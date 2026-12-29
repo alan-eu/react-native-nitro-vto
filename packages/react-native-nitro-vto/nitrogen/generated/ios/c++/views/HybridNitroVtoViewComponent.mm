@@ -164,12 +164,6 @@ using namespace margelo::nitro::nitrovto::views;
           : !newViewProps.previewBackgroundColor.hasSameValue(oldViewProps->previewBackgroundColor)) {
       swiftPart.setPreviewBackgroundColor(newViewProps.previewBackgroundColor.get());
     }
-    // isClipOn: boolean
-    if (oldViewProps == nullptr
-          ? newViewProps.isClipOn.isProvided()
-          : !newViewProps.isClipOn.hasSameValue(oldViewProps->isClipOn)) {
-      swiftPart.setIsClipOn(newViewProps.isClipOn.get());
-    }
 
     // Update hybridRef if it changed
     if (oldViewProps == nullptr

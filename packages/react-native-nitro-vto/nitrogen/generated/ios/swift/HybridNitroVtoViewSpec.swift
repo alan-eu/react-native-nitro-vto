@@ -21,7 +21,6 @@ public protocol HybridNitroVtoViewSpec_protocol: HybridObject, HybridView {
   var showNativeFPS: Bool? { get set }
   var mode: String? { get set }
   var previewBackgroundColor: String? { get set }
-  var isClipOn: Bool { get set }
 
   // Methods
   func hideGlasses() throws -> Void

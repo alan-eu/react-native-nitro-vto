@@ -80,12 +80,6 @@ class HybridNitroVtoView: HybridNitroVtoViewSpec {
         }
     }
 
-    public var isClipOn: Bool = false {
-        didSet {
-            nitroVtoView.setIsClipOn(isClipOn)
-        }
-    }
-
     public var mode: String? = nil {
         didSet {
             nitroVtoView.setMode(mode)

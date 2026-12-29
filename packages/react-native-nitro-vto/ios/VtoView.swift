@@ -34,7 +34,6 @@ public class VtoView: UIView {
     private var isActiveState: Bool = true
     private var forwardOffsetState: Float = kForwardOffset
     private var debugState: Bool = false
-    private var isClipOnState: Bool = false
     private var backgroundColorState: (r: Float, g: Float, b: Float)?
 
     // Callbacks
@@ -197,11 +196,6 @@ public class VtoView: UIView {
         fpsLabel?.isHidden = !(enabled ?? false)
     }
 
-    func setIsClipOn(_ enabled: Bool) {
-        isClipOnState = enabled
-        vtoRenderer?.setIsClipOn(isClipOnState)
-    }
-
     func setMode(_ mode: String?) {
         let requested = (mode == "preview")
         guard requested != previewRequested else { return }
@@ -319,7 +313,6 @@ public class VtoView: UIView {
         // Apply stored configuration states
         vtoRenderer?.setForwardOffset(forwardOffsetState)
         vtoRenderer?.setDebug(debugState)
-        vtoRenderer?.setIsClipOn(isClipOnState)
         if let color = backgroundColorState {
             vtoRenderer?.setPreviewBackgroundColorRed(color.r, green: color.g, blue: color.b)
         }

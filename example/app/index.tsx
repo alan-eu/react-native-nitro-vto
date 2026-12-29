@@ -19,10 +19,13 @@ import {
 import { callback } from "react-native-nitro-modules";
 
 const MODELS = [
-  { code: "ALAN161", name: "Calypso", url: "https://static.alan.com/shop/vto/878082.glb", isClipOn: false },
-  { code: "ALAN105", name: "Nénuphar", url: "https://static.alan.com/shop/vto/680048.glb", isClipOn: false },
-  { code: "ALAN105", name: "Nénuphar", url: "https://static.alan.com/shop/vto/test/bodie-opt-sbf-crystal-with-english-oak_medium_a.glb", isClipOn: false },
-  { code: "ALAN242", name: "Emporio Armani - EA3177", url: "https://static.alan.com/shop/vto/0EA3177509053.glb", isClipOn: false },
+  { code: "ALAN161", name: "Calypso", url: "https://static.alan.com/shop/vto/878082.glb" },
+  { code: "ALAN105", name: "Nénuphar", url: "https://static.alan.com/shop/vto/680048.glb" },
+  { code: "ALAN105", name: "Nénuphar", url: "https://static.alan.com/shop/vto/test/bodie-opt-sbf-crystal-with-english-oak_medium_a.glb" },
+  { code: "ALAN242", name: "Emporio Armani - EA3177", url: "https://static.alan.com/shop/vto/0EA3177509053.glb" },
+  { code: "910726", name: "Sun lens, flat green", url: "https://static.alan.com/shop/vto/910726.glb" },
+  { code: "910723", name: "Sun lens, gradient", url: "https://static.alan.com/shop/vto/910723.glb" },
+  { code: "910720", name: "Sun lens, one opaque and one blended", url: "https://static.alan.com/shop/vto/910720.glb" },
 ];
 
 type VtoRef = HybridRef<NitroVtoViewProps, NitroVtoViewMethods>;
@@ -146,7 +149,6 @@ const App = () => {
         style={styles.vtoView}
         modelUrl={currentModel.url}
         isActive={true}
-        isClipOn={currentModel.isClipOn}
         mode={mode}
         previewBackgroundColor="#FBF3E4"
         forwardOffset={0.005}
@@ -164,10 +166,7 @@ const App = () => {
         </View>
       )}
       <View style={styles.modelLabel}>
-        <Text style={styles.modelLabelCode}>
-          {currentModel.code}
-          {currentModel.isClipOn ? " (clip-on)" : ""}
-        </Text>
+        <Text style={styles.modelLabelCode}>{currentModel.code}</Text>
         <Text style={styles.modelLabelName}>
           {currentModel.name} · {currentModelIndex + 1}/{MODELS.length}
         </Text>

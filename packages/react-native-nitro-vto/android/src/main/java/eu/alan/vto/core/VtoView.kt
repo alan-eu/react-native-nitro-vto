@@ -126,7 +126,6 @@ class VtoView(context: Context) : FrameLayout(context) {
     // Configuration
     private var modelUrl: String = ""
     private var isActive: Boolean = true
-    private var isClipOnState: Boolean = false
     private var backgroundColorState: FloatArray? = null
 
     // Preview mode: no AR session — the glasses sit on a flat background and the
@@ -288,14 +287,6 @@ class VtoView(context: Context) : FrameLayout(context) {
     }
 
     /**
-     * Mark the model as a clip-on / solar frame (tinted-lens treatment).
-     */
-    fun setIsClipOn(enabled: Boolean) {
-        isClipOnState = enabled
-        vtoRenderer?.setIsClipOn(enabled)
-    }
-
-    /**
      * Show/hide the native FPS counter overlay (top-right of the activity).
      */
     fun setShowNativeFPS(enabled: Boolean?) {
@@ -452,11 +443,8 @@ class VtoView(context: Context) : FrameLayout(context) {
         vtoRenderer?.onGlassesDisplayed = onGlassesDisplayed
         vtoRenderer?.initialize(surfaceView, modelUrl)
 
-        // Re-apply stored configuration. `isClipOn` is read at model-load time
-        // (configureLensMaterial), so the prop can arrive before the renderer
-        // exists and be dropped — set it here so the first model loads with the
-        // correct lens treatment. Mirrors VtoView.swift's post-init apply.
-        vtoRenderer?.setIsClipOn(isClipOnState)
+        // Re-apply stored configuration: the prop can arrive before the renderer
+        // exists and be dropped.
         backgroundColorState?.let { vtoRenderer?.setPreviewBackgroundColor(it[0], it[1], it[2]) }
 
         isInitialized = true

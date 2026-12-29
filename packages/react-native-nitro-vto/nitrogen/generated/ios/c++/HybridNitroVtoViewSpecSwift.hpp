@@ -142,12 +142,6 @@ namespace margelo::nitro::nitrovto {
     inline void setPreviewBackgroundColor(const std::optional<std::string>& previewBackgroundColor) noexcept override {
       _swiftPart.setPreviewBackgroundColor(previewBackgroundColor);
     }
-    inline bool getIsClipOn() noexcept override {
-      return _swiftPart.isClipOn();
-    }
-    inline void setIsClipOn(bool isClipOn) noexcept override {
-      _swiftPart.setIsClipOn(std::forward<decltype(isClipOn)>(isClipOn));
-    }
 
   public:
     // Methods

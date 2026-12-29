@@ -124,12 +124,6 @@ abstract class HybridNitroVtoViewSpec: HybridView() {
   @set:DoNotStrip
   @set:Keep
   abstract var previewBackgroundColor: String?
-  
-  @get:DoNotStrip
-  @get:Keep
-  @set:DoNotStrip
-  @set:Keep
-  abstract var isClipOn: Boolean
 
   // Methods
   @DoNotStrip

@@ -108,11 +108,6 @@ void JHybridNitroVtoViewStateUpdater::updateViewProps(jni::alias_ref<jni::JClass
         : !newProps->previewBackgroundColor.hasSameValue(oldProps->previewBackgroundColor)) {
     hybridView->setPreviewBackgroundColor(newProps->previewBackgroundColor.get());
   }
-  if (oldProps == nullptr
-        ? newProps->isClipOn.isProvided()
-        : !newProps->isClipOn.hasSameValue(oldProps->isClipOn)) {
-    hybridView->setIsClipOn(newProps->isClipOn.get());
-  }
 
   // Update hybridRef if it changed
   if (oldProps == nullptr

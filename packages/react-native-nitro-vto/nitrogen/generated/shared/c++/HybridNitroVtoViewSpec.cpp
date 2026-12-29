@@ -36,8 +36,6 @@ namespace margelo::nitro::nitrovto {
       prototype.registerHybridSetter("mode", &HybridNitroVtoViewSpec::setMode);
       prototype.registerHybridGetter("previewBackgroundColor", &HybridNitroVtoViewSpec::getPreviewBackgroundColor);
       prototype.registerHybridSetter("previewBackgroundColor", &HybridNitroVtoViewSpec::setPreviewBackgroundColor);
-      prototype.registerHybridGetter("isClipOn", &HybridNitroVtoViewSpec::getIsClipOn);
-      prototype.registerHybridSetter("isClipOn", &HybridNitroVtoViewSpec::setIsClipOn);
       prototype.registerHybridMethod("hideGlasses", &HybridNitroVtoViewSpec::hideGlasses);
       prototype.registerHybridMethod("showGlasses", &HybridNitroVtoViewSpec::showGlasses);
     });
