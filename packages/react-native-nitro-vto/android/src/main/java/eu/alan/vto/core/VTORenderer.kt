@@ -304,6 +304,8 @@ class VTORenderer(private val context: Context) {
 
         if (enabled) {
             cameraTextureRenderer.useSolidBackground(backgroundColor[0], backgroundColor[1], backgroundColor[2])
+            // It follows the room seen by AR, which preview doesn't show.
+            environmentLightingRenderer.turnOffDirectional()
             framePreviewCamera()
         } else {
             cameraTextureRenderer.useCameraFeed()

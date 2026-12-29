@@ -396,6 +396,8 @@ static NSString *const TAG = @"VTORenderer";
         // there, and it can knock the quad out of the render pass at some
         // orbit angles (see resetTransform).
         [_cameraTextureRenderer resetTransform];
+        // It follows the room seen by AR, which preview doesn't show.
+        [_environmentLightingRenderer turnOffDirectional];
         [self framePreviewCamera];
     } else {
         [_cameraTextureRenderer useCameraFeed];
