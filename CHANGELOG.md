@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.16.0](https://github.com/alan-eu/react-native-nitro-vto/compare/v0.15.5...v0.16.0) (2026-12-29)
+
+### ⚠ BREAKING CHANGES
+
+* render glb lenses double-sided and remove isClipOn (#95)
+* drop old-arch wrapper and fold core into react-native-nitro-vto (#91)
+
+### chore
+
+* drop old-arch wrapper and fold core into react-native-nitro-vto ([#91](https://github.com/alan-eu/react-native-nitro-vto/issues/91)) ([23dbaf8](https://github.com/alan-eu/react-native-nitro-vto/commit/23dbaf87424a1a7df292a5a43f5b3d4347cd1640))
+
+### 🐛 Bug Fixes
+
+* align the glasses on Android phones with an off-center lens ([#102](https://github.com/alan-eu/react-native-nitro-vto/issues/102)) ([adb83f3](https://github.com/alan-eu/react-native-nitro-vto/commit/adb83f3836e1d239f0227bb5f1120513000ccd6a))
+* correct pale base colors and crushed shadows ([#96](https://github.com/alan-eu/react-native-nitro-vto/issues/96)) ([9893a19](https://github.com/alan-eu/react-native-nitro-vto/commit/9893a19f9fdcb9c275033850a2420fb561f3ef94))
+* narrow the blur of skin behind translucent frames ([#99](https://github.com/alan-eu/react-native-nitro-vto/issues/99)) ([6a36c76](https://github.com/alan-eu/react-native-nitro-vto/commit/6a36c7685d358de522a841aef973f95070bb3037))
+* narrow the refraction blur of the 10 flagged models too ([#100](https://github.com/alan-eu/react-native-nitro-vto/issues/100)) ([b165ce7](https://github.com/alan-eu/react-native-nitro-vto/commit/b165ce7586fe4227bec34ff9a23eb470ec970a4f))
+* render glb lenses double-sided and remove isClipOn ([#95](https://github.com/alan-eu/react-native-nitro-vto/issues/95)) ([2ea2822](https://github.com/alan-eu/react-native-nitro-vto/commit/2ea28221a677716fc2a89efc6c054ab4ed6fa2ba))
+* show parts behind tinted lenses and translucent frames ([#97](https://github.com/alan-eu/react-native-nitro-vto/issues/97)) ([41fb8ad](https://github.com/alan-eu/react-native-nitro-vto/commit/41fb8adb0e8f35c607f24a026fbfa79f53414058))
+* turn the AR light off in preview mode ([#98](https://github.com/alan-eu/react-native-nitro-vto/issues/98)) ([3a52457](https://github.com/alan-eu/react-native-nitro-vto/commit/3a524575f7996bb91dafd6dff924207b5da67997))
+
 ## [0.15.5](https://github.com/alan-eu/react-native-nitro-vto/compare/v0.15.4...v0.15.5) (2026-09-22)
 
 ### 🐛 Bug Fixes
