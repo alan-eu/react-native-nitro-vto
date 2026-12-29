@@ -21,9 +21,8 @@ fragment {
         vec2 uv = getUV0();
         vec4 color = texture(materialParams_cameraTexture, uv);
         // ARCore's camera feed comes through samplerExternalOES already display-ready.
-        // It still reads visibly brighter than iOS's ARKit feed, so we scale down to match.
-        // Tweak this value if a future device calibration drifts.
-        color.rgb *= 0.90;
+        // The gain (scripts/matc.ts) matches its brightness to iOS's ARKit feed.
+        color.rgb *= ${CAMERA_GAIN};
         // Camera feed is display-encoded; the piecewise sRGB→linear decode
         // is the exact inverse of the view's sRGB encoder, and the view's
         // tone curve only touches highlights (ADR 0023), so the feed shows

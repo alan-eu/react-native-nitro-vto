@@ -35,7 +35,9 @@ class GlassesRenderer(private val context: Context) {
     private lateinit var scene: Scene
     private lateinit var assetLoader: AssetLoader
     private lateinit var resourceLoader: ResourceLoader
+    private lateinit var modelTextures: ModelTextures
     private lateinit var tintedLensRenderer: TintedLensRenderer
+    private lateinit var translucentPartRenderer: TranslucentPartRenderer
     private var glassesAsset: FilamentAsset? = null
 
     // Thread management for URL loading
@@ -122,9 +124,17 @@ class GlassesRenderer(private val context: Context) {
      * Setup the glasses renderer with Filament engine and scene.
      * @param engine Filament engine instance
      * @param scene Scene to add glasses entities to
+     * @param camera Provides what is seen through translucent parts
+     * @param environment Provides what is seen through translucent parts
      * @param modelUrl URL to the glasses model (GLB format)
      */
-    fun setup(engine: Engine, scene: Scene, modelUrl: String) {
+    fun setup(
+        engine: Engine,
+        scene: Scene,
+        camera: CameraTextureRenderer,
+        environment: EnvironmentLightingRenderer,
+        modelUrl: String,
+    ) {
         this.engine = engine
         this.scene = scene
 
@@ -132,7 +142,10 @@ class GlassesRenderer(private val context: Context) {
         val materialProvider = UbershaderProvider(engine)
         assetLoader = AssetLoader(engine, materialProvider, EntityManager.get())
         resourceLoader = ResourceLoader(engine)
-        tintedLensRenderer = TintedLensRenderer(context, engine)
+        modelTextures = ModelTextures(engine)
+        tintedLensRenderer = TintedLensRenderer(context, engine, modelTextures)
+        translucentPartRenderer =
+            TranslucentPartRenderer(context, engine, modelTextures, camera, environment.reflections)
 
         // Load model
         loadModel(modelUrl)
@@ -154,6 +167,7 @@ class GlassesRenderer(private val context: Context) {
                 val solidParts = GlbSolidParts(modelBuffer)
                 val tintedLenses = GlbTintedLenses(solidParts.glb)
                 val glb = GlbRefractionBlur.matchSkinDistance(tintedLenses.glb)
+                val translucentParts = GlbTranslucentParts(glb)
 
                 mainHandler.post {
                     if (generation != loadGeneration.get()) {
@@ -161,7 +175,7 @@ class GlassesRenderer(private val context: Context) {
                         return@post
                     }
                     try {
-                        loadModel(glb, solidParts, tintedLenses, url)
+                        loadModel(glb, solidParts, tintedLenses, translucentParts, url)
                         onModelLoaded?.invoke(url)
                     } catch (e: Exception) {
                         Log.e(TAG, "Failed to load model buffer on main thread: ${e.message}")
@@ -179,6 +193,7 @@ class GlassesRenderer(private val context: Context) {
         glb: ByteBuffer,
         solidParts: GlbSolidParts,
         tintedLenses: GlbTintedLenses,
+        translucentParts: GlbTranslucentParts,
         url: String,
     ) {
         val asset = assetLoader.createAsset(glb)
@@ -208,6 +223,7 @@ class GlassesRenderer(private val context: Context) {
         solidParts.restoreDroppedSettings(asset)
         configureLensMaterial(asset)
         tintedLensRenderer.attach(tintedLenses, asset)
+        translucentPartRenderer.attach(translucentParts, asset)
         cacheLensVerticalOffset(asset)
         hide()
     }
@@ -225,6 +241,8 @@ class GlassesRenderer(private val context: Context) {
         assetLoader.destroyAsset(asset)
         glassesAsset = null
         tintedLensRenderer.detach()
+        translucentPartRenderer.detach()
+        modelTextures.clear()
     }
 
     // Make the lens material instances double-sided. The lenses are thin single-sided
@@ -428,6 +446,12 @@ class GlassesRenderer(private val context: Context) {
             tempMatrix16[12] = -tempMatrix16[12]
 
             engine.transformManager.setTransform(instance, tempMatrix16)
+
+            // The head has the same axes, with its origin at the nose bridge.
+            tempMatrix16[12] = -noseBridgeWorld[0]
+            tempMatrix16[13] = noseBridgeWorld[1]
+            tempMatrix16[14] = noseBridgeWorld[2]
+            translucentPartRenderer.update(tempMatrix16)
         }
     }
 
@@ -475,6 +499,7 @@ class GlassesRenderer(private val context: Context) {
 
         val instance = engine.transformManager.getInstance(asset.root)
         engine.transformManager.setTransform(instance, identityTransform)
+        translucentPartRenderer.update(identityTransform)
     }
 
     /**
@@ -607,6 +632,8 @@ class GlassesRenderer(private val context: Context) {
         loadGeneration.incrementAndGet()
         removeCurrentModel()
         tintedLensRenderer.destroy()
+        translucentPartRenderer.destroy()
+        modelTextures.destroy()
         resourceLoader.destroy()
         assetLoader.destroy()
     }

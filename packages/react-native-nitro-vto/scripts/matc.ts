@@ -15,12 +15,27 @@ const ANDROID_OUTPUT_FOLDER = resolve(
 
 type TargetLabel = "ios" | "android";
 
-const TARGETS: { label: TargetLabel; outputDir: string; apiFlags: string }[] = [
-  { label: "ios", outputDir: IOS_OUTPUT_FOLDER, apiFlags: "--api metal" },
+// `macros` replace ${NAME} in the sources. They hold what differs between the
+// camera feeds of the two platforms.
+const TARGETS: {
+  label: TargetLabel;
+  outputDir: string;
+  apiFlags: string;
+  macros: Record<string, string>;
+}[] = [
+  {
+    label: "ios",
+    outputDir: IOS_OUTPUT_FOLDER,
+    apiFlags: "--api metal",
+    macros: { CAMERA_SAMPLER: "sampler2d", CAMERA_GAIN: "1.0" },
+  },
   {
     label: "android",
     outputDir: ANDROID_OUTPUT_FOLDER,
     apiFlags: "--api opengl --api vulkan",
+    // ARCore's feed reads visibly brighter than ARKit's, so it is scaled down
+    // to match. Tweak the gain if a future device calibration drifts.
+    macros: { CAMERA_SAMPLER: "samplerExternal", CAMERA_GAIN: "0.90" },
   },
 ];
 
@@ -91,11 +106,14 @@ const main = () => {
     const outputName = `${strippedBase}.filamat`;
     console.log(`  ${basename(matFile)}`);
 
-    for (const { label, outputDir, apiFlags } of TARGETS) {
+    for (const { label, outputDir, apiFlags, macros } of TARGETS) {
       if (platformLock && PLATFORM_SUFFIX[platformLock] !== label) continue;
 
       const outputPath = join(outputDir, outputName);
-      const command = `"${matcPath}" ${apiFlags} --platform mobile -o "${outputPath}" "${sourcePath}"`;
+      const macroFlags = Object.entries(macros)
+        .map(([name, value]) => `-T${name}=${value}`)
+        .join(" ");
+      const command = `"${matcPath}" ${apiFlags} ${macroFlags} --platform mobile -o "${outputPath}" "${sourcePath}"`;
       totalBuilds++;
 
       try {

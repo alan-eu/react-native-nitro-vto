@@ -238,7 +238,7 @@ class VTORenderer(private val context: Context) {
             onModelLoaded?.invoke(url)
         }
         glassesRenderer.onGlassesDisplayed = onGlassesDisplayed
-        glassesRenderer.setup(engine, scene, modelUrl)
+        glassesRenderer.setup(engine, scene, cameraTextureRenderer, environmentLightingRenderer, modelUrl)
 
         // Setup debug renderer
         debugRenderer = DebugRenderer(context)

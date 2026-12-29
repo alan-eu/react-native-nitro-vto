@@ -8,6 +8,7 @@ import com.google.android.filament.EntityManager
 import com.google.android.filament.IndirectLight
 import com.google.android.filament.LightManager
 import com.google.android.filament.Scene
+import com.google.android.filament.Texture
 import com.google.android.filament.utils.KTX1Loader
 import com.google.ar.core.Frame
 import com.google.ar.core.LightEstimate
@@ -27,6 +28,10 @@ class EnvironmentLightingRenderer(private val context: Context) {
     companion object {
         private const val TAG = "EnvironmentLighting"
     }
+
+    /** Cubemap that the scene reflects. */
+    lateinit var reflections: Texture
+        private set
 
     private var indirectLight: IndirectLight? = null
     private lateinit var engine: Engine
@@ -52,10 +57,10 @@ class EnvironmentLightingRenderer(private val context: Context) {
 
         // Load IBL texture (reflections only — matches iOS approach)
         val iblBuffer = LoaderUtils.loadAsset(context, iblPath)
-        val iblTexture = KTX1Loader.createTexture(engine, iblBuffer)
+        reflections = KTX1Loader.createTexture(engine, iblBuffer)
 
         val builder = IndirectLight.Builder()
-            .reflections(iblTexture)
+            .reflections(reflections)
             .intensity(LightingConstants.STATIC_IBL_INTENSITY)
 
         // Load spherical harmonics for irradiance (diffuse IBL) from sh.txt

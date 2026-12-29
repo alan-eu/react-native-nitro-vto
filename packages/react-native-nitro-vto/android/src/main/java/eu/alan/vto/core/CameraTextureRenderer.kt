@@ -44,6 +44,20 @@ class CameraTextureRenderer(private val context: Context) {
     private var cameraTextureIds: IntArray = IntArray(4)
     private var cameraTextures: Array<Texture?> = arrayOfNulls(4)
 
+    /** The camera feed. ARCore cycles through several textures, so it changes every frame. */
+    lateinit var texture: Texture
+        private set
+
+    /** False in preview mode, where the background is a flat color. */
+    var isShown = true
+        private set
+
+    /**
+     * Coordinates in [texture] of a position on screen, x right and y up in
+     * [0,1]. A 3x3 matrix, column by column.
+     */
+    val textureFromScreen = floatArrayOf(1f, 0f, 0f, 0f, 1f, 0f, 0f, 0f, 1f)
+
     // Background quad
     private lateinit var cameraMaterial: Material
     private lateinit var cameraMaterialInstance: MaterialInstance
@@ -109,9 +123,10 @@ class CameraTextureRenderer(private val context: Context) {
         }
 
         // Set initial texture on material (will be updated each frame)
+        texture = cameraTextures[0]!!
         cameraMaterialInstance.setParameter(
             "cameraTexture",
-            cameraTextures[0]!!,
+            texture,
             TextureSampler(
                 TextureSampler.MinFilter.LINEAR,
                 TextureSampler.MagFilter.LINEAR,
@@ -149,6 +164,7 @@ class CameraTextureRenderer(private val context: Context) {
         // convert here.
         instance.setParameter("color", red, green, blue, 1f)
         bindBackgroundMaterial(instance)
+        isShown = false
     }
 
     /**
@@ -157,6 +173,7 @@ class CameraTextureRenderer(private val context: Context) {
      */
     fun useCameraFeed() {
         bindBackgroundMaterial(cameraMaterialInstance)
+        isShown = true
     }
 
     /**
@@ -188,9 +205,10 @@ class CameraTextureRenderer(private val context: Context) {
         val currentTextureId = frame.cameraTextureName
         val index = cameraTextureIds.indexOf(currentTextureId)
         if (index >= 0 && cameraTextures[index] != null) {
+            texture = cameraTextures[index]!!
             cameraMaterialInstance.setParameter(
                 "cameraTexture",
-                cameraTextures[index]!!,
+                texture,
                 TextureSampler(
                     TextureSampler.MinFilter.LINEAR,
                     TextureSampler.MagFilter.LINEAR,
@@ -236,6 +254,14 @@ class CameraTextureRenderer(private val context: Context) {
             )
 
             backgroundQuadVertexBuffer?.setBufferAt(engine, 0, MatrixUtils.createFloatBuffer(vertices))
+
+            // Same mapping as a matrix, from the corners of the quad.
+            for (axis in 0..1) {
+                val bottomLeft = vertices[2 + axis]
+                textureFromScreen[axis] = vertices[6 + axis] - bottomLeft      // along x
+                textureFromScreen[3 + axis] = vertices[10 + axis] - bottomLeft // along y
+                textureFromScreen[6 + axis] = bottomLeft
+            }
             uvTransformSet = true
             return true
         } catch (e: Exception) {

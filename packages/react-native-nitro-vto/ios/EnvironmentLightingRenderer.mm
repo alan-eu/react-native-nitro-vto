@@ -113,6 +113,10 @@ static NSString *const TAG = @"EnvironmentLighting";
     NSLog(@"%@: Environment lighting setup complete", TAG);
 }
 
+- (Texture *)reflections {
+    return _iblTexture;
+}
+
 - (void)updateDirectionalFromARKitWithLightEstimate:(ARLightEstimate *)lightEstimate {
     if (!_engine || !lightEstimate) return;
     if (![lightEstimate isKindOfClass:[ARDirectionalLightEstimate class]]) return;

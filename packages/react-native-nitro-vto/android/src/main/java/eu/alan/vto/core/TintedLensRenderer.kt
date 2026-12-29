@@ -1,13 +1,10 @@
 package eu.alan.vto.core
 
 import android.content.Context
-import android.graphics.Bitmap
 import com.google.android.filament.Engine
 import com.google.android.filament.Material
 import com.google.android.filament.MaterialInstance
-import com.google.android.filament.Texture
 import com.google.android.filament.TextureSampler
-import com.google.android.filament.android.TextureHelper
 import com.google.android.filament.gltfio.FilamentAsset
 
 /**
@@ -19,19 +16,16 @@ import com.google.android.filament.gltfio.FilamentAsset
  * after every other part: one multiplies the screen by the tint, the other adds
  * the reflections.
  */
-class TintedLensRenderer(context: Context, private val engine: Engine) {
+class TintedLensRenderer(
+    context: Context,
+    private val engine: Engine,
+    private val textures: ModelTextures,
+) {
 
     private val tintMaterial = loadMaterial(context, "materials/lens_tint.filamat")
     private val reflectionMaterial = loadMaterial(context, "materials/lens_reflection.filamat")
 
-    // Stands for the maps a lens doesn't have.
-    private val white = createTexture(
-        Bitmap.createBitmap(intArrayOf(-1), 1, 1, Bitmap.Config.ARGB_8888),
-        Texture.InternalFormat.RGBA8,
-    )
-
     private val instances = mutableListOf<MaterialInstance>()
-    private val textures = mutableListOf<Texture>()
 
     /** Takes over the tinted lenses of [asset], created from the glb of [tintedLenses]. */
     fun attach(tintedLenses: GlbTintedLenses, asset: FilamentAsset) {
@@ -43,9 +37,9 @@ class TintedLensRenderer(context: Context, private val engine: Engine) {
         )
 
         for (lens in tintedLenses.lenses) {
-            val tintMap = textureFromImage(lens.tintImage, Texture.InternalFormat.SRGB8_A8)
-            val transmissionMap = textureFromImage(lens.transmissionImage, Texture.InternalFormat.RGBA8)
-            val specularColorMap = textureFromImage(lens.specularColorImage, Texture.InternalFormat.SRGB8_A8)
+            val tintMap = textures.fromImage(lens.tintImage, isColor = true)
+            val transmissionMap = textures.fromImage(lens.transmissionImage, isColor = false)
+            val specularColorMap = textures.fromImage(lens.specularColorImage, isColor = true)
 
             val tint = tintMaterial.createInstance()
             val reflection = reflectionMaterial.createInstance()
@@ -78,37 +72,17 @@ class TintedLensRenderer(context: Context, private val engine: Engine) {
     /** Releases what the last attached asset used. Call after destroying the asset. */
     fun detach() {
         instances.forEach { engine.destroyMaterialInstance(it) }
-        textures.forEach { engine.destroyTexture(it) }
         instances.clear()
-        textures.clear()
     }
 
     fun destroy() {
         detach()
         engine.destroyMaterial(tintMaterial)
         engine.destroyMaterial(reflectionMaterial)
-        engine.destroyTexture(white)
     }
 
     private fun loadMaterial(context: Context, filename: String): Material {
         val buffer = LoaderUtils.loadAsset(context, filename)
         return Material.Builder().payload(buffer, buffer.remaining()).build(engine)
-    }
-
-    private fun textureFromImage(image: Bitmap?, format: Texture.InternalFormat): Texture =
-        if (image == null) white else createTexture(image, format).also { textures.add(it) }
-
-    private fun createTexture(image: Bitmap, format: Texture.InternalFormat): Texture {
-        val texture = Texture.Builder()
-            .width(image.width)
-            .height(image.height)
-            .levels(0xff)
-            .sampler(Texture.Sampler.SAMPLER_2D)
-            .format(format)
-            .usage(Texture.Usage.DEFAULT or Texture.Usage.GEN_MIPMAPPABLE)
-            .build(engine)
-        TextureHelper.setBitmap(engine, texture, 0, image)
-        texture.generateMipmaps(engine)
-        return texture
     }
 }
