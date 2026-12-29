@@ -2,6 +2,9 @@
 
 > Tone curve superseded by [ADR 0023](./0023-neutral-tone-curve-without-shadow-toe.md):
 > PBR Neutral is not identity below its knee, as stated here.
+>
+> Refraction blur superseded by [ADR 0025](./0025-blur-behind-translucent-frames-at-skin-distance.md):
+> it was too wide for skin this close.
 
 ## Context and Problem Statement
 

@@ -17,6 +17,7 @@ import com.google.android.filament.gltfio.ResourceLoader
 import com.google.android.filament.gltfio.UbershaderProvider
 import com.google.ar.core.AugmentedFace
 import com.google.ar.core.Frame
+import java.nio.ByteBuffer
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicLong
 
@@ -152,6 +153,7 @@ class GlassesRenderer(private val context: Context) {
                 GlbTexturePruner.pruneUnusedTextures(modelBuffer)
                 val solidParts = GlbSolidParts(modelBuffer)
                 val tintedLenses = GlbTintedLenses(solidParts.glb)
+                val glb = GlbRefractionBlur.matchSkinDistance(tintedLenses.glb)
 
                 mainHandler.post {
                     if (generation != loadGeneration.get()) {
@@ -159,7 +161,7 @@ class GlassesRenderer(private val context: Context) {
                         return@post
                     }
                     try {
-                        loadModel(solidParts, tintedLenses, url)
+                        loadModel(glb, solidParts, tintedLenses, url)
                         onModelLoaded?.invoke(url)
                     } catch (e: Exception) {
                         Log.e(TAG, "Failed to load model buffer on main thread: ${e.message}")
@@ -173,8 +175,13 @@ class GlassesRenderer(private val context: Context) {
         }
     }
 
-    private fun loadModel(solidParts: GlbSolidParts, tintedLenses: GlbTintedLenses, url: String) {
-        val asset = assetLoader.createAsset(tintedLenses.glb)
+    private fun loadModel(
+        glb: ByteBuffer,
+        solidParts: GlbSolidParts,
+        tintedLenses: GlbTintedLenses,
+        url: String,
+    ) {
+        val asset = assetLoader.createAsset(glb)
         if (asset == null) {
             Log.e(TAG, "Failed to create glasses asset")
             return

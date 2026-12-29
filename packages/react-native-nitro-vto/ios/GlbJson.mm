@@ -1,5 +1,6 @@
 #import "GlbJson.h"
 
+#include <algorithm>
 #include <charconv>
 #include <cstdlib>
 #include <cstring>
@@ -102,6 +103,14 @@ GlbJson::Range GlbJson::rootEntry(std::string_view key, Range index) const {
 
 double GlbJson::number(Range range, double fallback) const {
     return range.empty() ? fallback : std::strtod(std::string(text(range)).c_str(), nullptr);
+}
+
+void GlbJson::numbers(Range array, float *out, size_t count) const {
+    if (array.empty()) return;
+    const std::vector<Range> items = children(array);
+    for (size_t i = 0; i < std::min(count, items.size()); i++) {
+        out[i] = (float)number(items[i], out[i]);
+    }
 }
 
 std::string GlbJson::string(Range range) const {
